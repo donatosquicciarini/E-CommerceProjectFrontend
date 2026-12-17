@@ -26,3 +26,22 @@ export interface UsersDTO {
   email: string;
   role: Role;
 }
+
+export type Brand = 'WINNING' | 'CLETO_REYES' | 'GRANT' | 'RIVAL' | 'HAYABUSA'
+  | 'VENUM' | 'LEONE' | 'EVERLAST' | 'RDX';
+
+export interface CategoriesDTO{
+  id: number;
+  name: string;
+}
+
+export interface ProductsDTO{
+  id: number;
+  categoryId: number;
+  name: string;
+  brand: Brand;
+  description: string | null;
+  price: number;
+  imageUrl: string | null; //solo il nome del file
+  active: boolean;
+}
