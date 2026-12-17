@@ -5,7 +5,6 @@ import { APP_SETTING } from "../setting/token";
 import { HttpClient } from "@angular/common/http";
 import { CategoriesReq } from "../models/dto-input";
 import { tap } from "rxjs";
-import id from "@angular/common/locales/id";
 
 @Service()
 export class CategorieServices {
@@ -31,11 +30,11 @@ export class CategorieServices {
     }
 
     update(body: CategoriesReq) {
-        return this.http.post(this.getBaseUrl() + 'update', body)
+        return this.http.patch(this.getBaseUrl() + 'update', body)
          .pipe(tap(() => this.list()));
     }
 
-    delete(body: CategoriesReq) {
+    delete(id: number) {
         return this.http.delete(this.getBaseUrl() + 'delete/' + id)
          .pipe(tap(() => this.list()));
     }
