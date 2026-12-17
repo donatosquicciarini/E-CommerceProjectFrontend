@@ -1,0 +1,66 @@
+<button mat-icon-button mat-dialog-close type="button" class="dialog-close-btn" aria-label="Chiudi">
+  <mat-icon>close</mat-icon>
+</button>
+
+<h2 mat-dialog-title>{{ mod === 'C' ? 'Nuovo prodotto' : 'Modifica ' + prodotto()?.name }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="fill">
+      <mat-label>Nome</mat-label>
+      <input matInput type="text" formControlName="name" autocomplete="off" />
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Categoria</mat-label>
+      <mat-select formControlName="categoryId">
+        @for (cat of categorie(); track cat.id) {
+          <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Marca</mat-label>
+      <mat-select formControlName="brand">
+        @for (marca of brands; track marca) {
+          <mat-option [value]="marca">{{ marca.replace('_', ' ') }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Prezzo in euro</mat-label>
+      <input matInput type="number" formControlName="price" min="0" step="0.01" />
+      @if (updateForm.controls['price'].hasError('min')) {
+        <mat-error>Il prezzo non può essere negativo</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Descrizione</mat-label>
+      <textarea matInput rows="4" formControlName="description"></textarea>
+      @if (updateForm.controls['description'].hasError('maxlength')) {
+        <mat-error>Massimo 1000 caratteri</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-checkbox formControlName="active">Attivo (visibile nel catalogo)</mat-checkbox>
+
+    @if (msg()) {
+      <p class="msg-error" role="alert">{{ msg() }}</p>
+    }
+
+    <button mat-flat-button type="submit" [disabled]="!updateForm.valid">{{ mod === 'C' ? 'Crea' : 'Salva' }}</button>
+
+    @if (mod === 'U') {
+      @if (confirmRemove()) {
+        <p>Cancellare {{ prodotto()?.name }}? Non si può annullare.</p>
+        <button mat-flat-button type="button" (click)="remove()">Sì, cancella</button>
+        <button mat-button type="button" (click)="confirmRemove.set(false)">No</button>
+      } @else {
+        <button mat-button type="button" (click)="confirmRemove.set(true)">Cancella prodotto</button>
+      }
+    }
+  </form>
+</mat-dialog-content>
