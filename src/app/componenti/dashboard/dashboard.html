@@ -1,0 +1,58 @@
+<mat-toolbar>
+  <a class="brand" routerLink="/">
+    <mat-icon>sports_mma</mat-icon>
+    <span>E-Commerce</span>
+  </a>
+
+  @if (auth.grant().isLogged) {
+    <span class="welcome">Ciao {{ auth.grant().username }}</span>
+  }
+
+  <span class="spacer"></span>
+
+  <a mat-icon-button routerLink="/" aria-label="Home">
+    <mat-icon>home</mat-icon>
+  </a>
+
+  @if (auth.grant().isLogged) {
+    <!-- CARRELLO: togliere il commento quando esiste la rotta /carrello
+         (in dashboard.ts attivare anche MatBadgeModule)
+    <a mat-icon-button routerLink="/carrello" aria-label="Carrello">
+      <mat-icon [matBadge]="auth.grant().cartSize" [matBadgeHidden]="auth.grant().cartSize === 0">shopping_cart</mat-icon>
+    </a>
+    -->
+
+    <!-- ORDINI: togliere il commento quando esiste la rotta /ordini
+    <a mat-icon-button routerLink="/ordini" aria-label="I miei ordini">
+      <mat-icon>receipt_long</mat-icon>
+    </a>
+    -->
+
+    <button mat-button type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon> Esci
+    </button>
+  } @else {
+    <button mat-button type="button" (click)="login()">
+      <mat-icon>login</mat-icon> Accedi
+    </button>
+  }
+</mat-toolbar>
+
+<mat-drawer-container class="page-container">
+  <!-- menu laterale: visibile solo all'admin -->
+  <mat-drawer mode="side" [opened]="auth.grant().isAdmin" class="side-menu">
+    <mat-nav-list>
+      <a mat-list-item routerLink="/">Home</a>
+
+      <!-- ADMIN: ognuno toglie il commento alla propria voce quando esiste la rotta -->
+      <!-- <a mat-list-item routerLink="/admin/prodotti">Gestione prodotti</a> -->
+      <!-- <a mat-list-item routerLink="/admin/categorie">Gestione categorie</a> -->
+      <!-- <a mat-list-item routerLink="/admin/utenti">Gestione utenti</a> -->
+      <!-- <a mat-list-item routerLink="/admin/ordini">Gestione ordini</a> -->
+    </mat-nav-list>
+  </mat-drawer>
+
+  <mat-drawer-content class="page-content">
+    <router-outlet></router-outlet>
+  </mat-drawer-content>
+</mat-drawer-container>
