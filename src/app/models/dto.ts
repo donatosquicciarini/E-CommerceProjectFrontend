@@ -45,3 +45,25 @@ export interface ProductsDTO{
   imageUrl: string | null; //solo il nome del file
   active: boolean;
 }
+
+export interface CartItemsDTO {
+  id: number;
+  variantId: number;
+  name: string;
+  imageUrl: string | null;
+  size: string;
+  color: string;
+  price: number;
+  quantity: number;
+  subtotal: number;
+  available: boolean;
+}
+
+export interface CartsDTO {
+  id: number;
+  userId: number;
+  updatedAt: string;
+  items: CartItemsDTO[];
+  total: number;
+}
+

@@ -32,3 +32,9 @@ export interface ProductsReq{
   price: number;
   active: boolean;
 }
+
+export interface CartItemReq {
+  id?: number;
+  variantId?: number;
+  quantity: number;
+}
