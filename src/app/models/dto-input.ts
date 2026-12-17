@@ -1,4 +1,4 @@
-import {Brand, Role } from './dto';
+import {Brand, Color, Role, Size } from './dto';
 
 // dati inviati al backend (dto/input)
 
@@ -31,6 +31,22 @@ export interface ProductsReq{
   description?: string;
   price: number;
   active: boolean;
+}
+
+export interface ProductsVariantReq {
+  id?: number;        // solo in modifica
+  productId: number;  // in modifica il backend lo ignora
+  size: Size;         // si sceglie solo in creazione
+  color: Color;
+  stockQuantity: number;
+  active?: boolean;
+}
+
+export interface ReviewsReq {
+  id?: number;        // solo in modifica
+  productId: number;  // serve solo in creazione
+  rating: number;     // da 1 a 5
+  comment?: string;   // massimo 1000 caratteri
 }
 
 export interface CartItemReq {

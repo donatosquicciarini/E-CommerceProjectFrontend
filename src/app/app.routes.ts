@@ -7,6 +7,8 @@ import { Home } from './componenti/home/home';
 import { GestioneCategorie } from './componenti/gestione-categorie/gestione-categorie';
 import { GestioneProdotti } from './componenti/gestione-prodotti/gestione-prodotti';
 import { Carrello } from './componenti/carrello/carrello';
+import { GestioneVarianti } from './componenti/gestione-varianti/gestione-varianti';
+import { ProdottoDettaglio } from './componenti/prodotto-dettaglio/prodotto-dettaglio';
 
 export const routes: Routes = [
   {
@@ -17,6 +19,8 @@ export const routes: Routes = [
       { path: 'admin/utenti', component: GestioneUtenti, canActivate: [autentificateGuard, adminGuard] },
       { path: 'admin/categorie', component: GestioneCategorie, canActivate: [autentificateGuard, adminGuard] },
       { path: 'admin/prodotti', component: GestioneProdotti, canActivate: [autentificateGuard, adminGuard] },
+      { path: 'admin/varianti', component: GestioneVarianti, canActivate: [autentificateGuard, adminGuard] },
+      { path: 'prodotto/:id', component: ProdottoDettaglio },
       { path: 'carrello', component: Carrello, canActivate: [autentificateGuard] }
 ]
     
