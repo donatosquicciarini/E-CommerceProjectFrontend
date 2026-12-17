@@ -1,0 +1,36 @@
+<mat-card appearance="outlined">
+  <mat-card-header class="header-row">
+    <mat-card-title>Gestione categorie</mat-card-title>
+    <button mat-flat-button type="button" (click)="create()">Nuova categoria</button>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cat of categorie(); track cat.id) {
+            <tr>
+              <td>{{ cat.name }}</td>
+              <td>
+                <button mat-icon-button type="button" (click)="onSelectedCategoria(cat)"
+                  [attr.aria-label]="'Modifica ' + cat.name">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2">Nessuna categoria da mostrare</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </mat-card-content>
+</mat-card>
