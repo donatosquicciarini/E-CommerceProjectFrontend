@@ -1,0 +1,70 @@
+<mat-card appearance="outlined">
+  <mat-card-header class="header-row">
+    <mat-card-title>Gestione utenti</mat-card-title>
+    <button mat-flat-button type="button" (click)="create()">Nuovo utente</button>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="search-row">
+      <mat-form-field>
+        <mat-label>Username</mat-label>
+        <input matInput type="text" name="username" autocomplete="off" [(ngModel)]="username" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Nome</mat-label>
+        <input matInput type="text" name="firstName" autocomplete="off" [(ngModel)]="firstName" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Cognome</mat-label>
+        <input matInput type="text" name="lastName" autocomplete="off" [(ngModel)]="lastName" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Ruolo</mat-label>
+        <mat-select name="role" [(ngModel)]="role">
+          <mat-option [value]="null">Tutti</mat-option>
+          <mat-option value="USER">Utente</mat-option>
+          <mat-option value="ADMIN">Admin</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Nome</th>
+            <th>Cognome</th>
+            <th>Email</th>
+            <th>Ruolo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (acc of accounts(); track acc.id) {
+            <tr>
+              <td>{{ acc.username }}</td>
+              <td>{{ acc.firstName }}</td>
+              <td>{{ acc.lastName }}</td>
+              <td>{{ acc.email }}</td>
+              <td>{{ acc.role }}</td>
+              <td>
+                <button mat-icon-button type="button" (click)="onSelectedAccount(acc)"
+                  [attr.aria-label]="'Modifica ' + acc.username">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">Nessun utente da mostrare</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </mat-card-content>
+</mat-card>
