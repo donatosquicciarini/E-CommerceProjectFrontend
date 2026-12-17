@@ -67,3 +67,5 @@ export interface CartsDTO {
   total: number;
 }
 
+export const BRANDS: Brand[] = ['WINNING', 'CLETO_REYES', 'GRANT', 'RIVAL', 'HAYABUSA',
+  'VENUM', 'LEONE', 'EVERLAST', 'RDX'];

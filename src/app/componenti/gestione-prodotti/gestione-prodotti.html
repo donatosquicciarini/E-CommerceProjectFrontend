@@ -1,0 +1,71 @@
+<mat-card appearance="outlined">
+  <mat-card-header class="header-row">
+    <mat-card-title>Gestione prodotti</mat-card-title>
+    <button mat-flat-button type="button" (click)="create()">Nuovo prodotto</button>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="search-row">
+      <mat-form-field>
+        <mat-label>Nome</mat-label>
+        <input matInput type="text" name="name" autocomplete="off" [(ngModel)]="name" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Categoria</mat-label>
+        <mat-select name="categoryId" [(ngModel)]="categoryId">
+          <mat-option [value]="null">Tutte</mat-option>
+          @for (cat of categorie(); track cat.id) {
+            <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Marca</mat-label>
+        <mat-select name="brand" [(ngModel)]="brand">
+          <mat-option [value]="null">Tutte</mat-option>
+          @for (marca of brands; track marca) {
+            <mat-option [value]="marca">{{ marca.replace('_', ' ') }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Marca</th>
+            <th>Prezzo</th>
+            <th>Attivo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (prod of prodotti(); track prod.id) {
+            <tr>
+              <td>{{ prod.name }}</td>
+              <td>{{ nomeCategoria(prod.categoryId) }}</td>
+              <td>{{ prod.brand.replace('_', ' ') }}</td>
+              <td>{{ prod.price | currency: 'EUR' }}</td>
+              <td>{{ prod.active ? 'Sì' : 'No' }}</td>
+              <td>
+                <button mat-icon-button type="button" (click)="onSelectedProdotto(prod)"
+                  [attr.aria-label]="'Modifica ' + prod.name">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">Nessun prodotto da mostrare</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </mat-card-content>
+</mat-card>
