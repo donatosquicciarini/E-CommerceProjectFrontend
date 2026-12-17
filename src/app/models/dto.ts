@@ -103,3 +103,28 @@ export const SIZES: Size[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
 export const COLORS: Color[] = ['BIANCO', 'NERO', 'ROSSO', 'BLU', 'VERDE', 'GIALLO',
   'ARANCIONE', 'ROSSA', 'GRIGIO', 'CASTANO', 'MARRONE', 'AZZURRO'];
+
+  // stessi valori dell'enum OrderStatus del backend
+export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+
+export const ORDER_STATUSES: OrderStatus[] = ['PENDING_PAYMENT', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
+
+export interface OrderItemsDTO {
+  id: number;
+  orderId: number;
+  variant: ProductsVariantDTO;
+  productName: string | null;
+  imageUrl: string | null;      // solo il nome del file, come in ProductsDTO
+  quantity: number;
+  purchasePrice: number;        // prezzo al momento dell'acquisto
+}
+
+export interface OrdersDTO {
+  id: number;
+  user: UsersDTO;
+  orderDate: string;            // LocalDateTime arriva come "2026-12-17T19:30:00"
+  status: OrderStatus;
+  total: number;
+  shippingAddress: string;
+  items: OrderItemsDTO[];
+}

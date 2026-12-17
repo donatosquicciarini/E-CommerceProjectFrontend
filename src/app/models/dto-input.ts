@@ -54,3 +54,9 @@ export interface CartItemReq {
   variantId?: number;
   quantity: number;
 }
+
+// checkout (createFromCart) e modifica indirizzo (update)
+export interface OrdersReq {
+  id?: number;               // solo in modifica
+  shippingAddress?: string;
+}
