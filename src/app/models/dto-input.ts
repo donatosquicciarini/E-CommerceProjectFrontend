@@ -1,4 +1,4 @@
-import { Role } from './dto';
+import {Brand, Role } from './dto';
 
 // dati inviati al backend (dto/input)
 
@@ -16,4 +16,19 @@ export interface UsersReq {
   email: string;
   password?: string;  // in modifica: assente = invariata
   role?: Role;        // il backend lo applica solo se la richiesta arriva da un ADMIN
+}
+
+export interface CategoriesReq {
+  id?: number;
+  name: string;
+}
+
+export interface ProductsReq{
+  id?: number;
+  categoryId: number;
+  name: string;
+  brand: Brand;
+  description?: string;
+  price: number;
+  active: boolean;
 }
