@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.indietro {
+  margin-bottom: 8px;
+}
+
+.msg-error {
+  color: #d32f2f;
+}
+
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 8px 0 16px;
+}
+
+.etichetta {
+  display: block;
+  font-size: 0.8rem;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.tabella-righe {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabella-righe th,
+.tabella-righe td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: middle;
+}
+
+.miniatura {
+  width: 56px;
+  height: 56px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.segnaposto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eeeeee;
+  color: #9e9e9e;
+}
+
+.totale {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  font-size: 1.1rem;
+  padding: 12px 8px;
+}
+
+.azioni {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.nota {
+  text-align: right;
+  color: #666;
+  font-size: 0.85rem;
+}

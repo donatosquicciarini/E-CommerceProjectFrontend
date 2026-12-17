@@ -11,6 +11,7 @@ import { GestioneVarianti } from './componenti/gestione-varianti/gestione-varian
 import { ProdottoDettaglio } from './componenti/prodotto-dettaglio/prodotto-dettaglio';
 import { Checkout } from './componenti/checkout/checkout';
 import { MieiOrdini } from './componenti/miei-ordini/miei-ordini';
+import { OrdineDettaglio } from './componenti/ordine-dettaglio/ordine-dettaglio';
 
 export const routes: Routes = [
   {
@@ -24,7 +25,8 @@ export const routes: Routes = [
       { path: 'admin/varianti', component: GestioneVarianti, canActivate: [autentificateGuard, adminGuard] },
       { path: 'prodotto/:id', component: ProdottoDettaglio },
       { path: 'checkout', component: Checkout, canActivate: [autentificateGuard] },
-      { path: 'ordini', component: MieiOrdini, canActivate: [autentificateGuard] }
+      { path: 'ordini', component: MieiOrdini, canActivate: [autentificateGuard] },
+      { path: 'ordini/:id', component: OrdineDettaglio, canActivate: [autentificateGuard] }
 ]
     
   },

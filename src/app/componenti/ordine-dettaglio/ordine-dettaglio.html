@@ -1,0 +1,99 @@
+<a mat-button routerLink="/ordini" class="indietro">
+  <mat-icon>arrow_back</mat-icon> I miei ordini
+</a>
+
+@if (msg()) {
+  <p class="msg-error" role="alert">{{ msg() }}</p>
+}
+
+@if (ordine(); as o) {
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Ordine #{{ o.id }}</mat-card-title>
+      <mat-card-subtitle>{{ o.orderDate | date:'dd/MM/yyyy HH:mm' }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="info">
+        <div>
+          <span class="etichetta">Stato</span>
+          <span class="stato-ordine" [class]="stati[o.status].classe">{{ stati[o.status].label }}</span>
+        </div>
+        <div>
+          <span class="etichetta">Spedizione a</span>
+          {{ o.shippingAddress }}
+        </div>
+        @if (!mio()) {
+          <div>
+            <span class="etichetta">Cliente</span>
+            {{ o.user.firstName }} {{ o.user.lastName }} ({{ o.user.username }})
+          </div>
+        }
+      </div>
+
+      <div class="table-responsive">
+        <table class="tabella-righe">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Prodotto</th>
+              <th>Taglia</th>
+              <th>Colore</th>
+              <th>Prezzo</th>
+              <th>Quantità</th>
+              <th>Subtotale</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of o.items; track r.id) {
+              <tr>
+                <td>
+                  @if (r.imageUrl && urlImmagini()[r.imageUrl]; as src) {
+                    <img class="miniatura" [src]="src" [alt]="r.productName ?? 'Prodotto'" />
+                  } @else {
+                    <span class="miniatura segnaposto"><mat-icon>sports_mma</mat-icon></span>
+                  }
+                </td>
+                <td>
+                  <a [routerLink]="['/prodotto', r.variant.productId]">
+                    {{ r.productName ?? 'Prodotto #' + r.variant.productId }}
+                  </a>
+                </td>
+                <td>{{ r.variant.size }}</td>
+                <td>{{ r.variant.color }}</td>
+                <td>{{ r.purchasePrice | currency:'EUR' }}</td>
+                <td>{{ r.quantity }}</td>
+                <td>{{ subtotale(r) | currency:'EUR' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="totale">
+        <span>Totale</span>
+        <strong>{{ o.total | currency:'EUR' }}</strong>
+      </div>
+
+      @if (puoPagare() || puoAnnullare()) {
+        <div class="azioni">
+          @if (puoAnnullare()) {
+            <button mat-button type="button" (click)="annulla()" [disabled]="occupato()">
+              Annulla ordine
+            </button>
+          }
+          @if (puoPagare()) {
+            <button mat-flat-button type="button" (click)="paga()" [disabled]="occupato()">
+              <mat-icon>credit_card</mat-icon> Paga ora
+            </button>
+          }
+        </div>
+        @if (puoPagare()) {
+          <p class="nota">Pagamento simulato: non viene addebitato niente.</p>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+} @else if (!msg()) {
+  <p>Caricamento…</p>
+}
