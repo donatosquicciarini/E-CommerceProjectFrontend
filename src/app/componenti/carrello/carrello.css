@@ -1,0 +1,20 @@
+:host {
+  display: block;
+}
+
+.msg-error {
+  color: #d32f2f;
+}
+
+.non-disponibile {
+  color: #d32f2f;
+  font-size: 0.85em;
+  margin-left: 8px;
+}
+
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
