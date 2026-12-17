@@ -1,0 +1,34 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.welcome {
+  margin-left: 20px;
+  font-size: 1rem;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.page-container {
+  flex: 1 1 auto;
+}
+
+.side-menu {
+  width: 220px;
+}
+
+.page-content {
+  padding: 16px;
+}

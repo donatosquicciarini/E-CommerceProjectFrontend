@@ -1,0 +1,26 @@
+<button mat-icon-button mat-dialog-close type="button" class="dialog-close-btn" aria-label="Chiudi">
+  <mat-icon>close</mat-icon>
+</button>
+
+<h2 mat-dialog-title>Login</h2>
+
+<mat-dialog-content>
+  <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)">
+    <mat-form-field appearance="fill">
+      <mat-label>Username</mat-label>
+      <input matInput type="text" name="username" autocomplete="username" ngModel required />
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Password</mat-label>
+      <input matInput type="password" name="password" autocomplete="current-password" ngModel required />
+    </mat-form-field>
+
+    @if (msg()) {
+      <p class="msg-error" role="alert">{{ msg() }}</p>
+    }
+
+    <button mat-flat-button type="submit" [disabled]="!loginForm.valid">Login</button>
+    <button mat-button type="button" (click)="registrazione()">Nuovo utente</button>
+  </form>
+</mat-dialog-content>
