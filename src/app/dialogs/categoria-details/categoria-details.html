@@ -1,1 +1,30 @@
-<p>categoria-details works!</p>
+<button mat-icon-button mat-dialog-close type="button" class="dialog-close-btn" aria-label="Chiudi">
+  <mat-icon>close</mat-icon>
+</button>
+
+<h2 mat-dialog-title>{{ mod === 'C' ? 'Nuova categoria' : 'Modifica ' + categoria()?.name }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="fill">
+      <mat-label>Nome</mat-label>
+      <input matInput type="text" formControlName="name" autocomplete="off" />
+    </mat-form-field>
+
+    @if (msg()) {
+      <p class="msg-error" role="alert">{{ msg() }}</p>
+    }
+
+    <button mat-flat-button type="submit" [disabled]="!updateForm.valid">{{ mod === 'C' ? 'Crea' : 'Salva' }}</button>
+
+    @if (mod === 'U') {
+      @if (confirmRemove()) {
+        <p>Cancellare {{ categoria()?.name }}? Non si può annullare.</p>
+        <button mat-flat-button type="button" (click)="remove()">Sì, cancella</button>
+        <button mat-button type="button" (click)="confirmRemove.set(false)">No</button>
+      } @else {
+        <button mat-button type="button" (click)="confirmRemove.set(true)">Cancella categoria</button>
+      }
+    }
+  </form>
+</mat-dialog-content>
