@@ -1,0 +1,99 @@
+<div class="checkout">
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Indirizzo di spedizione</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form #f="ngForm" (ngSubmit)="conferma(f)">
+
+        <mat-form-field appearance="fill">
+          <mat-label>Via e numero civico</mat-label>
+          <input matInput name="via" ngModel required maxlength="100"
+                 autocomplete="address-line1" #via="ngModel" />
+          @if (via.hasError('required')) {
+            <mat-error>La via è obbligatoria</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="riga">
+          <mat-form-field appearance="fill">
+            <mat-label>CAP</mat-label>
+            <input matInput name="cap" ngModel required pattern="[0-9]{5}" maxlength="5"
+                   inputmode="numeric" autocomplete="postal-code" #cap="ngModel" />
+            @if (cap.hasError('required')) {
+              <mat-error>Obbligatorio</mat-error>
+            } @else if (cap.hasError('pattern')) {
+              <mat-error>5 cifre</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>Città</mat-label>
+            <input matInput name="citta" ngModel required maxlength="60"
+                   autocomplete="address-level2" #citta="ngModel" />
+            @if (citta.hasError('required')) {
+              <mat-error>La città è obbligatoria</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>Provincia</mat-label>
+            <input matInput name="provincia" ngModel required pattern="[A-Za-z]{2}" maxlength="2"
+                   class="maiuscolo" #provincia="ngModel" />
+            @if (provincia.hasError('required')) {
+              <mat-error>Obbligatoria</mat-error>
+            } @else if (provincia.hasError('pattern')) {
+              <mat-error>Es. RM</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (msg()) {
+          <p class="msg-error" role="alert">{{ msg() }}</p>
+        }
+
+        <div class="azioni">
+          <a mat-button routerLink="/carrello">Torna al carrello</a>
+          <button mat-flat-button type="submit" [disabled]="f.invalid || invio() || !ordinabile()">
+            {{ invio() ? 'Invio in corso…' : 'Conferma ordine' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Riepilogo</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (carrello(); as c) {
+        @if (ordinabile()) {
+          @for (riga of c.items; track riga.id) {
+            <div class="riga-prodotto">
+              <div>
+                <strong>{{ riga.name }}</strong><br />
+                <small>Taglia {{ riga.size }} · {{ riga.color }} · × {{ riga.quantity }}</small>
+              </div>
+              <span>{{ riga.subtotal | currency:'EUR' }}</span>
+            </div>
+          }
+          <div class="totale">
+            <span>Totale</span>
+            <strong>{{ c.total | currency:'EUR' }}</strong>
+          </div>
+          <p class="nota">Il pagamento si effettua dal dettaglio dell'ordine, dopo la conferma.</p>
+        } @else {
+          <p class="msg-error">Il carrello è vuoto o contiene prodotti non disponibili.</p>
+          <a mat-button routerLink="/carrello">Vai al carrello</a>
+        }
+      } @else {
+        <p>Caricamento…</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+</div>
