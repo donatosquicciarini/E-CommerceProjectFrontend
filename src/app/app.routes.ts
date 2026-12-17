@@ -10,6 +10,7 @@ import { Carrello } from './componenti/carrello/carrello';
 import { GestioneVarianti } from './componenti/gestione-varianti/gestione-varianti';
 import { ProdottoDettaglio } from './componenti/prodotto-dettaglio/prodotto-dettaglio';
 import { Checkout } from './componenti/checkout/checkout';
+import { MieiOrdini } from './componenti/miei-ordini/miei-ordini';
 
 export const routes: Routes = [
   {
@@ -22,8 +23,8 @@ export const routes: Routes = [
       { path: 'admin/prodotti', component: GestioneProdotti, canActivate: [autentificateGuard, adminGuard] },
       { path: 'admin/varianti', component: GestioneVarianti, canActivate: [autentificateGuard, adminGuard] },
       { path: 'prodotto/:id', component: ProdottoDettaglio },
-      { path: 'carrello', component: Carrello, canActivate: [autentificateGuard] },
-      { path: 'checkout', component: Checkout, canActivate: [autentificateGuard] }
+      { path: 'checkout', component: Checkout, canActivate: [autentificateGuard] },
+      { path: 'ordini', component: MieiOrdini, canActivate: [autentificateGuard] }
 ]
     
   },

@@ -1,0 +1,66 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>I miei ordini</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (msg()) {
+      <p class="msg-error" role="alert">{{ msg() }}</p>
+    }
+
+    @if (!caricato()) {
+      <p>Caricamento…</p>
+    } @else if (ordini().length === 0 && !msg()) {
+      <div class="vuoto">
+        <p>Non hai ancora ordini.</p>
+        <a mat-flat-button routerLink="/">Vai al catalogo</a>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="tabella-ordini">
+          <thead>
+            <tr>
+              <th>Ordine</th>
+              <th>Data</th>
+              <th>Prodotti</th>
+              <th>Articoli</th>
+              <th>Totale</th>
+              <th>Stato</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of ordini(); track o.id) {
+              <tr class="cliccabile" tabindex="0" (click)="apri(o)" (keydown.enter)="apri(o)">
+                <td>#{{ o.id }}</td>
+                <td>{{ o.orderDate | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  <div class="miniature">
+                    @for (r of o.items.slice(0, 3); track r.id) {
+                      @if (r.imageUrl && urlImmagini()[r.imageUrl]; as src) {
+                        <img [src]="src" [alt]="r.productName ?? 'Prodotto'" [title]="r.productName ?? ''" />
+                      } @else {
+                        <span class="segnaposto" [title]="r.productName ?? ''">
+                          <mat-icon>sports_mma</mat-icon>
+                        </span>
+                      }
+                    }
+                    @if (o.items.length > 3) {
+                      <span class="altri">+{{ o.items.length - 3 }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ numeroArticoli(o) }}</td>
+                <td>{{ o.total | currency:'EUR' }}</td>
+                <td>
+                  <span class="stato-ordine" [class]="stati[o.status].classe">
+                    {{ stati[o.status].label }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

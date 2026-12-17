@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.msg-error {
+  color: #d32f2f;
+}
+
+.vuoto {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.tabella-ordini {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabella-ordini th,
+.tabella-ordini td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: middle;
+}
+
+.cliccabile {
+  cursor: pointer;
+}
+
+.cliccabile:hover,
+.cliccabile:focus {
+  background: #f5f5f5;
+  outline: none;
+}
+
+.miniature {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.miniature img,
+.segnaposto {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.segnaposto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eeeeee;
+  color: #9e9e9e;
+}
+
+.altri {
+  font-size: 0.85rem;
+  color: #666;
+}
