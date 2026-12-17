@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { catchError, finalize, map, Observable, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { AuthServices } from '../auth/auth-services';
-import { LoginDTO, LoginReq, MeDTO } from '../models/dto';
+import { LoginDTO, MeDTO } from '../models/dto';
+import { LoginReq } from '../models/dto-input';
 import { APP_SETTING } from '../setting/token';
 
 @Service()
