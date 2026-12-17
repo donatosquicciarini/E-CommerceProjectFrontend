@@ -7,6 +7,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { AutentificazioneServices } from '../../security/autentificazione-services';
+import { UtilitiesServices } from '../../services/utilities-services';
+import { Registrazione } from '../registrazione/registrazione';
 
 @Component({
   selector: 'app-login',
@@ -17,6 +19,7 @@ import { AutentificazioneServices } from '../../security/autentificazione-servic
 export class Login {
   private readonly account = inject(AutentificazioneServices);
   private readonly dialogRef = inject(MatDialogRef<Login>);
+  private readonly util = inject(UtilitiesServices);
 
   msg = signal('');
 
@@ -37,5 +40,9 @@ export class Login {
         }
       }
     });
+  }
+
+  registrazione() {
+    this.util.openDialog(Registrazione, { account: null, mode: 'C' }, { width: '500px' });
   }
 }
