@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { tap } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthServices } from '../auth/auth-services';
 import { CartsDTO } from '../models/dto';
 import { CartItemReq } from '../models/dto-input';
@@ -13,6 +14,7 @@ export class CarrelloServices {
 
   private readonly settings: AppSettings = inject(APP_SETTING);
   private readonly http = inject(HttpClient);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly auth = inject(AuthServices);
 
   getBaseUrl(): string {
@@ -26,6 +28,7 @@ export class CarrelloServices {
           this.carrello.set(r);
           this.auth.setCartSize(r.items.length);
         },
+        error: () => this.snackBar.open('Carrello non disponibile', 'Chiudi', { duration: 3000 }),
       });
   }
 

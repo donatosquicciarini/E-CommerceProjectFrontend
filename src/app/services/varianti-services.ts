@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { tap } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Color, ProductsVariantDTO, Size } from '../models/dto';
 import { ProductsVariantReq } from '../models/dto-input';
 import { AppSettings } from '../setting/config-model';
@@ -13,6 +14,7 @@ export class VariantiServices {
 
   private readonly settings: AppSettings = inject(APP_SETTING);
   private readonly http = inject(HttpClient);
+  private readonly snackBar = inject(MatSnackBar);
 
   getBaseUrl(): string {
     return this.settings.apiUrl + 'products-variants/';
@@ -23,6 +25,7 @@ export class VariantiServices {
     this.http.get<ProductsVariantDTO[]>(this.getBaseUrl() + 'list')
       .subscribe({
         next: (r) => this.varianti.set(r),
+        error: () => this.snackBar.open('Elenco varianti non disponibile', 'Chiudi', { duration: 3000 }),
       });
   }
 
@@ -30,6 +33,7 @@ export class VariantiServices {
     this.http.get<ProductsVariantDTO[]>(this.getBaseUrl() + 'list/product/' + productId)
       .subscribe({
         next: (r) => this.variantiProdotto.set(r),
+        error: () => this.snackBar.open('Varianti non disponibili', 'Chiudi', { duration: 3000 }),
       });
   }
 
