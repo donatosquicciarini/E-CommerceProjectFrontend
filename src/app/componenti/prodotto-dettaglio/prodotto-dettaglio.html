@@ -44,7 +44,9 @@
 
         @if (selezionata(); as variante) {
           <p class="disponibile">Disponibili: {{ variante.stockQuantity }}</p>
-        } @else {
+        } @else if (disponibili().length === 0) {
+          <p class="non-disponibile">Prodotto esaurito</p>
+        } @else if (size() && color()) {
           <p class="non-disponibile">Nessuna variante disponibile per questa combinazione</p>
         }
 
@@ -61,7 +63,7 @@
 
   <mat-card appearance="outlined" class="recensioni">
     <mat-card-title>Recensioni</mat-card-title>
-    <p class="media-voto">Voto medio: {{ media() }} / 5</p>
+    <p class="media-voto">Voto medio: {{ media() | number: '1.0-1' }} / 5</p>
 
     <form class="form-recensione" (ngSubmit)="creaRecensione()">
       <mat-form-field>
@@ -80,6 +82,10 @@
 
       <button mat-flat-button type="submit">Pubblica recensione</button>
     </form>
+
+    @if (msgRecensioni()) {
+      <p class="msg-error" role="alert">{{ msgRecensioni() }}</p>
+    }
 
     @for (recensione of recensioni(); track recensione.id) {
       <div class="recensione">
@@ -108,8 +114,14 @@
             <p>{{ recensione.comment }}</p>
           }
           @if (isMia(recensione)) {
-            <button mat-button type="button" (click)="iniziaModifica(recensione)">Modifica</button>
-            <button mat-button type="button" (click)="cancellaRecensione(recensione)">Cancella</button>
+            @if (confirmRemove() === recensione.id) {
+              <p>Cancellare la tua recensione? Non si può annullare.</p>
+              <button mat-flat-button type="button" (click)="cancellaRecensione(recensione)">Sì, cancella</button>
+              <button mat-button type="button" (click)="confirmRemove.set(null)">No</button>
+            } @else {
+              <button mat-button type="button" (click)="iniziaModifica(recensione)">Modifica</button>
+              <button mat-button type="button" (click)="confirmRemove.set(recensione.id)">Cancella</button>
+            }
           }
         }
       </div>

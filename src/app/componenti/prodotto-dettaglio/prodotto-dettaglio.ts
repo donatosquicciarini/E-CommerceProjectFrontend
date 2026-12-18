@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +12,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
 import { AuthServices } from '../../auth/auth-services';
 import { Login } from '../../dialogs/login/login';
-import { ProductsDTO, ReviewsDTO } from '../../models/dto';
+import { ProductsDTO, ProductsVariantDTO, ReviewsDTO } from '../../models/dto';
 import { CartItemReq, ReviewsReq } from '../../models/dto-input';
 import { CarrelloServices } from '../../services/carrello-services';
 import { ImmaginiServices } from '../../services/immagini-services';
@@ -23,7 +23,7 @@ import { VariantiServices } from '../../services/varianti-services';
 
 @Component({
   selector: 'app-prodotto-dettaglio',
-  imports: [CurrencyPipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule,
+  imports: [CurrencyPipe, DecimalPipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule,
     MatSelectModule],
   templateUrl: './prodotto-dettaglio.html',
   styleUrl: './prodotto-dettaglio.css',
@@ -49,7 +49,8 @@ export class ProdottoDettaglio implements OnInit {
   size = signal<string | null>(null);
   color = signal<string | null>(null);
   quantity = signal(1);
-  msg = signal('');
+  msg = signal('');            // errori di prodotto e carrello
+  msgRecensioni = signal('');  // errori delle recensioni, mostrati nella loro scheda
 
   rating = signal(5);
   commento = signal('');
@@ -57,6 +58,7 @@ export class ProdottoDettaglio implements OnInit {
   recensioneModificata = signal<ReviewsDTO | null>(null);
   ratingModifica = signal(5);
   commentoModifica = signal('');
+  confirmRemove = signal<number | null>(null);   // id della recensione da cancellare, come confirmRemove nelle finestre
 
   // solo varianti attive e con pezzi disponibili
   disponibili = computed(() => this.varianti().filter(v => v.active && v.stockQuantity > 0));
@@ -67,10 +69,15 @@ export class ProdottoDettaglio implements OnInit {
 
   ngOnInit(): void {
     this.prodottoId = Number(this.route.snapshot.paramMap.get('id'));
+    // le liste sono nei service: senza svuotarle si vedrebbero per un attimo quelle del prodotto aperto prima
+    this.variantiServices.variantiProdotto.set([]);
+    this.recensioniServices.recensioniProdotto.set([]);
     this.prodottiServices.getById(this.prodottoId).subscribe({
       next: (p) => {
         this.prodotto.set(p);
-        if (p.imageUrl) {
+        if (p.imageUrl?.startsWith('http')) {
+          this.imageUrl.set(p.imageUrl);   // già un indirizzo completo
+        } else if (p.imageUrl) {
           this.immaginiServices.getUrl(p.imageUrl).subscribe({
             next: (r) => this.imageUrl.set(r.msg),
           });
@@ -100,12 +107,17 @@ export class ProdottoDettaglio implements OnInit {
       this.msg.set('La quantità deve essere tra 1 e 10');
       return;
     }
+    this.msg.set('');
+    // come carello-facade-service del prof: se non è loggato apre il login e, se va bene, aggiunge
     if (!this.auth.grant().isLogged) {
-      this.util.openDialog(Login, {}, { width: '500px' });
+      this.util.openDialog(Login, {}, { width: '500px' }).afterClosed()
+        .subscribe(ok => { if (ok) this.aggiungi(variante); });
       return;
     }
+    this.aggiungi(variante);
+  }
 
-    this.msg.set('');
+  private aggiungi(variante: ProductsVariantDTO) {
     const body: CartItemReq = { variantId: variante.id, quantity: this.quantity() };
     this.carrelloServices.addItem(body).subscribe({
       next: () => this.snackBar.open('Aggiunto al carrello', 'Chiudi', { duration: 3000 }),
@@ -114,12 +126,13 @@ export class ProdottoDettaglio implements OnInit {
   }
 
   creaRecensione() {
+    this.msgRecensioni.set('');
     if (!this.auth.grant().isLogged) {
-      this.util.openDialog(Login, {}, { width: '500px' });
+      this.util.openDialog(Login, {}, { width: '500px' }).afterClosed()
+        .subscribe(ok => { if (ok) this.creaRecensione(); });
       return;
     }
 
-    this.msg.set('');
     const body: ReviewsReq = {
       productId: this.prodottoId,
       rating: this.rating(),
@@ -132,12 +145,13 @@ export class ProdottoDettaglio implements OnInit {
         this.caricaRecensioni();
         this.snackBar.open('Recensione pubblicata', 'Chiudi', { duration: 3000 });
       },
-      error: (err: HttpErrorResponse) => this.msg.set(err.error?.msg ?? 'Errore durante la pubblicazione')
+      error: (err: HttpErrorResponse) => this.showErrorRecensioni(err, 'Errore durante la pubblicazione')
     });
   }
 
   iniziaModifica(recensione: ReviewsDTO) {
-    this.msg.set('');
+    this.msgRecensioni.set('');
+    this.confirmRemove.set(null);
     this.recensioneModificata.set(recensione);
     this.ratingModifica.set(recensione.rating);
     this.commentoModifica.set(recensione.comment ?? '');
@@ -151,12 +165,13 @@ export class ProdottoDettaglio implements OnInit {
     const recensione = this.recensioneModificata();
     if (!recensione) return;
 
-    this.msg.set('');
+    this.msgRecensioni.set('');
     const body: ReviewsReq = {
       id: recensione.id,
       productId: recensione.productId,
       rating: this.ratingModifica(),
-      comment: this.commentoModifica().trim() || undefined
+      // si manda anche vuoto: senza campo il backend lascerebbe il vecchio commento
+      comment: this.commentoModifica().trim()
     };
     this.recensioniServices.update(body).subscribe({
       next: () => {
@@ -164,15 +179,24 @@ export class ProdottoDettaglio implements OnInit {
         this.caricaRecensioni();
         this.snackBar.open('Recensione aggiornata', 'Chiudi', { duration: 3000 });
       },
-      error: (err: HttpErrorResponse) => this.msg.set(err.error?.msg ?? 'Errore durante l\'aggiornamento')
+      error: (err: HttpErrorResponse) => this.showErrorRecensioni(err, 'Errore durante l\'aggiornamento')
     });
   }
 
   cancellaRecensione(recensione: ReviewsDTO) {
+    this.msgRecensioni.set('');
+    this.confirmRemove.set(null);
     this.recensioniServices.delete(recensione.id).subscribe({
-      next: () => this.caricaRecensioni(),
-      error: (err: HttpErrorResponse) => this.msg.set(err.error?.msg ?? 'Errore durante la cancellazione')
+      next: () => {
+        this.caricaRecensioni();
+        this.snackBar.open('Recensione cancellata', 'Chiudi', { duration: 3000 });
+      },
+      error: (err: HttpErrorResponse) => this.showErrorRecensioni(err, 'Errore durante la cancellazione')
     });
+  }
+
+  private showErrorRecensioni(err: HttpErrorResponse, defaultMsg: string) {
+    this.msgRecensioni.set(err.status === 0 ? 'Backend non raggiungibile' : err.error?.msg ?? defaultMsg);
   }
 
   // pulsante di cancellazione solo per la propria recensione
