@@ -36,8 +36,8 @@
                 <td>
                   <div class="miniature">
                     @for (r of o.items.slice(0, 3); track r.id) {
-                      @if (r.imageUrl && urlImmagini()[r.imageUrl]; as src) {
-                        <img [src]="src" [alt]="r.productName ?? 'Prodotto'" [title]="r.productName ?? ''" />
+                      @if (r.imageUrl) {
+                        <img [src]="r.imageUrl" [alt]="r.productName ?? 'Prodotto'" [title]="r.productName ?? ''" />
                       } @else {
                         <span class="segnaposto" [title]="r.productName ?? ''">
                           <mat-icon>sports_mma</mat-icon>

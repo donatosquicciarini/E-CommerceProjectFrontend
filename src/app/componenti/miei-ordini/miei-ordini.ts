@@ -20,7 +20,6 @@ export class MieiOrdini implements OnInit {
   private readonly router = inject(Router);
 
   ordini = this.ordiniServices.mieiOrdini;
-  urlImmagini = this.ordiniServices.urlImmagini;
   stati = STATO_ORDINE;
 
   caricato = signal(false);   // distingue "sto caricando" da "non hai ordini"
@@ -28,10 +27,7 @@ export class MieiOrdini implements OnInit {
 
   ngOnInit(): void {
     this.ordiniServices.myOrders().subscribe({
-      next: (r) => {
-        this.caricato.set(true);
-        this.ordiniServices.caricaImmagini(r);
-      },
+      next: () => this.caricato.set(true),
       error: (err: HttpErrorResponse) => {
         this.caricato.set(true);
         this.msg.set(err.status === 0 ? 'Backend non raggiungibile' : err.error?.msg ?? 'Errore');

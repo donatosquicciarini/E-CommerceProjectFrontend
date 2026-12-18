@@ -48,8 +48,8 @@
             @for (r of o.items; track r.id) {
               <tr>
                 <td>
-                  @if (r.imageUrl && urlImmagini()[r.imageUrl]; as src) {
-                    <img class="miniatura" [src]="src" [alt]="r.productName ?? 'Prodotto'" />
+                  @if (r.imageUrl) {
+                    <img class="miniatura" [src]="r.imageUrl" [alt]="r.productName ?? 'Prodotto'" />
                   } @else {
                     <span class="miniatura segnaposto"><mat-icon>sports_mma</mat-icon></span>
                   }
