@@ -92,20 +92,20 @@
           @if (confirmCancel()) {
             <span>Annullare l'ordine #{{ o.id }}? I prodotti torneranno disponibili. Non si può annullare.</span>
             <button mat-button type="button" (click)="confirmCancel.set(false)">No</button>
-            <button mat-flat-button type="button" (click)="annulla()">Sì, annulla ordine</button>
+            <button mat-flat-button type="button" (click)="annulla()" [disabled]="invio()">Sì, annulla ordine</button>
           } @else if (puoAnnullare()) {
-            <button mat-button type="button" (click)="confirmCancel.set(true)">
+            <button mat-button type="button" (click)="confirmCancel.set(true)" [disabled]="invio()">
               Annulla ordine
             </button>
           }
           @if (puoPagare() && !confirmCancel()) {
-            <button mat-flat-button type="button" (click)="paga()">
+            <button mat-flat-button type="button" (click)="paga()" [disabled]="invio()">
               <mat-icon>credit_card</mat-icon> Paga ora
             </button>
           }
-          @if (prossimoStato(); as p){
-            @if (!confirmCancel()){
-              <button mat-flat-button type="button" (click)="avanza()">
+          @if (prossimoStato(); as p) {
+            @if (!confirmCancel()) {
+              <button mat-flat-button type="button" (click)="avanza()" [disabled]="invio()">
                 {{ p.testo }}
               </button>
             }

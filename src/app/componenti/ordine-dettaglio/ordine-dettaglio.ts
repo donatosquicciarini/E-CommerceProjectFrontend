@@ -28,6 +28,7 @@ export class OrdineDettaglio implements OnInit {
 
   ordine = signal<OrdersDTO | null>(null);
   msg = signal('');
+  invio = signal(false);   // true mentre paga/annulla/avanza è in corso: evita doppi click
   confirmCancel = signal(false);   // conferma nella pagina, come confirmRemove nelle finestre
 
   // le azioni del cliente compaiono solo sul proprio ordine 
@@ -64,37 +65,52 @@ export class OrdineDettaglio implements OnInit {
 
   paga() {
     this.msg.set('');
+    this.invio.set(true);
     this.ordiniServices.pay(this.id).subscribe({
       next: () => {
+        this.invio.set(false);
         this.carica();
         this.snackBar.open('Ordine pagato', 'Chiudi', { duration: 3000 });
       },
-      error: (err: HttpErrorResponse) => this.showError(err)
+      error: (err: HttpErrorResponse) => {
+        this.invio.set(false);
+        this.showError(err);
+      }
     });
   }
 
   annulla() {
     this.msg.set('');
     this.confirmCancel.set(false);
+    this.invio.set(true);
     this.ordiniServices.cancel(this.id).subscribe({
       next: () => {
+        this.invio.set(false);
         this.carica();
         this.snackBar.open('Ordine annullato', 'Chiudi', { duration: 3000 });
       },
-      error: (err: HttpErrorResponse) => this.showError(err)
+      error: (err: HttpErrorResponse) => {
+        this.invio.set(false);
+        this.showError(err);
+      }
     });
   }
 
-  avanza(){
+  avanza() {
     this.msg.set('');
     const p = this.prossimoStato();
     if (p == null) return;
+    this.invio.set(true);
     this.ordiniServices.changeStatus(this.id, p.stato).subscribe({
       next: () => {
+        this.invio.set(false);
         this.carica();
         this.snackBar.open('Ordine: ' + this.etichetta(p.stato), 'Chiudi', { duration: 3000 });
       },
-      error: (err: HttpErrorResponse) => this.showError(err)
+      error: (err: HttpErrorResponse) => {
+        this.invio.set(false);
+        this.showError(err);
+      }
     });
   }
 
