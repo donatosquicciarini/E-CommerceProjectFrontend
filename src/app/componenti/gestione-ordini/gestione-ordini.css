@@ -1,0 +1,21 @@
+.header-row {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.cliccabile {
+  cursor: pointer;
+}
+
+.cliccabile:hover {
+  background: var(--mat-sys-surface-container);
+}
+
+:host { display: block; }

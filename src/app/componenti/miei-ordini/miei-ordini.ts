@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
-import { OrdersDTO } from '../../models/dto';
+import { OrdersDTO, OrderStatus } from '../../models/dto';
 import { STATO_ORDINE } from '../../models/stato-ordine';
 import { OrdiniServices } from '../../services/ordini-services';
 
@@ -20,7 +20,6 @@ export class MieiOrdini implements OnInit {
   private readonly router = inject(Router);
 
   ordini = this.ordiniServices.mieiOrdini;
-  stati = STATO_ORDINE;
 
   caricato = signal(false);   // distingue "sto caricando" da "non hai ordini"
   msg = signal('');
@@ -42,5 +41,10 @@ export class MieiOrdini implements OnInit {
   // somma delle quantità (2 paia + 1 paio = 3 articoli)
   numeroArticoli(ordine: OrdersDTO): number {
     return ordine.items.reduce((somma, r) => somma + r.quantity, 0);
+  }
+
+  // lo stato arriva in inglese: l'etichetta italiana si cerca nell'elenco
+  etichetta(status: OrderStatus): string {
+    return STATO_ORDINE.find(s => s.value === status)?.label ?? status;
   }
 }
