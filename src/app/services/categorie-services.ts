@@ -5,6 +5,7 @@ import { APP_SETTING } from "../setting/token";
 import { HttpClient } from "@angular/common/http";
 import { CategoriesReq } from "../models/dto-input";
 import { tap } from "rxjs";
+import { MatSnackBar } from "@angular/material/snack-bar";
 
 @Service()
 export class CategorieServices {
@@ -12,6 +13,7 @@ export class CategorieServices {
 
     private readonly settings: AppSettings=inject(APP_SETTING);
     private readonly http = inject(HttpClient);
+    private readonly snackBar = inject(MatSnackBar);
 
     getBaseUrl():string{
         return this.settings.apiUrl + 'categories/';
@@ -21,6 +23,7 @@ export class CategorieServices {
         this.http.get<CategoriesDTO[]>(this.getBaseUrl() + 'list')
          .subscribe({
             next: (r) => this.categorie.set(r),
+            error: () => this.snackBar.open('Categorie non disponibili', 'Chiudi', { duration: 3000 }),
          });
     }
 

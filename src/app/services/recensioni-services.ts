@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { tap } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ReviewsDTO } from '../models/dto';
 import { ReviewsReq } from '../models/dto-input';
 import { AppSettings } from '../setting/config-model';
@@ -13,6 +14,7 @@ export class RecensioniServices {
 
   private readonly settings: AppSettings = inject(APP_SETTING);
   private readonly http = inject(HttpClient);
+  private readonly snackBar = inject(MatSnackBar);
 
   getBaseUrl(): string {
     return this.settings.apiUrl + 'reviews/';
@@ -22,6 +24,7 @@ export class RecensioniServices {
     this.http.get<ReviewsDTO[]>(this.getBaseUrl() + 'list')
       .subscribe({
         next: (r) => this.recensioni.set(r),
+        error: () => this.snackBar.open('Recensioni non disponibili', 'Chiudi', { duration: 3000 }),
       });
   }
 
@@ -29,6 +32,7 @@ export class RecensioniServices {
     this.http.get<ReviewsDTO[]>(this.getBaseUrl() + 'list/product/' + productId)
       .subscribe({
         next: (r) => this.recensioniProdotto.set(r),
+        error: () => this.snackBar.open('Recensioni non disponibili', 'Chiudi', { duration: 3000 }),
       });
   }
 
