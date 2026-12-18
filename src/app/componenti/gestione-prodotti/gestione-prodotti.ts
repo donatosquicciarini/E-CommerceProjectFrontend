@@ -12,6 +12,7 @@ import { Brand, BRANDS, ProductsDTO } from '../../models/dto';
 import { CategorieServices } from '../../services/categorie-services';
 import { ProdottiServices } from '../../services/prodotti-services';
 import { UtilitiesServices } from '../../services/utilities-services';
+import { Upload } from '../../dialogs/upload/upload';
 
 @Component({
   selector: 'app-gestione-prodotti',
@@ -58,7 +59,13 @@ export class GestioneProdotti implements OnInit {
     this.callDialog(prod, 'U');
   }
 
+ // la foto si carica solo su un prodotto che esiste già: serve il suo id
+  onFoto(prod: ProductsDTO) {
+    this.util.openDialog(Upload, { prodotto: prod }, { width: '500px' });
+  }
+
   private callDialog(prod: ProductsDTO | null, mode: 'C' | 'U') {
     this.util.openDialog(ProdottoDetails, { prodotto: prod, mode: mode }, { width: '500px' });
   }
+  
 }
