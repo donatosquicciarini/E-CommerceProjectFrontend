@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { map, tap } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { OrdersDTO, OrderStatus } from '../models/dto';
 import { OrdersReq } from '../models/dto-input';
 import { AppSettings } from '../setting/config-model';
@@ -13,6 +14,7 @@ export class OrdiniServices {
 
   private readonly settings: AppSettings = inject(APP_SETTING);
   private readonly http = inject(HttpClient);
+  private readonly snackBar = inject(MatSnackBar);
 
   getBaseUrl(): string {
     return this.settings.apiUrl + 'orders/';
@@ -56,6 +58,7 @@ export class OrdiniServices {
     this.http.get<OrdersDTO[]>(this.getBaseUrl() + 'list')
       .subscribe({
         next: (r) => this.ordini.set([...r].sort((a, b) => b.id - a.id)),
+        error: () => this.snackBar.open('Elenco ordini non disponibile', 'Chiudi', { duration: 3000 }),
       });
   }
 
@@ -64,6 +67,7 @@ export class OrdiniServices {
     this.http.get<OrdersDTO[]>(this.getBaseUrl() + 'listByStatus', { params })
       .subscribe({
         next: (r) => this.ordini.set([...r].sort((a, b) => b.id - a.id)),
+        error: () => this.snackBar.open('Elenco ordini non disponibile', 'Chiudi', { duration: 3000 }),
       });
   }
 

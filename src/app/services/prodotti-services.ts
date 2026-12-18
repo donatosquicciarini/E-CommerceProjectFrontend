@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { tap } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProductsDTO } from '../models/dto';
 import { ProductsReq } from '../models/dto-input';
 import { AppSettings } from '../setting/config-model';
@@ -13,6 +14,7 @@ export class ProdottiServices {
 
   private readonly settings: AppSettings = inject(APP_SETTING);
   private readonly http = inject(HttpClient);
+  private readonly snackBar = inject(MatSnackBar);
 
   getBaseUrl(): string {
     return this.settings.apiUrl + 'products/';
@@ -28,6 +30,7 @@ export class ProdottiServices {
     this.http.get<ProductsDTO[]>(this.getBaseUrl() + 'list')
       .subscribe({
         next: (r) => this.prodotti.set(r),
+        error: () => this.snackBar.open('Elenco prodotti non disponibile', 'Chiudi', { duration: 3000 }),
       });
   }
 
