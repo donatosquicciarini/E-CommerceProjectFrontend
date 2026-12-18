@@ -5,17 +5,14 @@ import { OrdersDTO, OrderStatus } from '../models/dto';
 import { OrdersReq } from '../models/dto-input';
 import { AppSettings } from '../setting/config-model';
 import { APP_SETTING } from '../setting/token';
-import { ImmaginiServices } from './immagini-services';
 
 @Service()
 export class OrdiniServices {
   mieiOrdini = signal<OrdersDTO[]>([]);   // cliente: i propri ordini
   ordini = signal<OrdersDTO[]>([]);       // admin: tutti (o filtrati per stato)
-  urlImmagini = signal<Record<string, string>>({});   // nome file -> indirizzo completo
 
   private readonly settings: AppSettings = inject(APP_SETTING);
   private readonly http = inject(HttpClient);
-  private readonly immaginiServices = inject(ImmaginiServices);
 
   getBaseUrl(): string {
     return this.settings.apiUrl + 'orders/';
@@ -74,19 +71,5 @@ export class OrdiniServices {
   changeStatus(id: number, status: OrderStatus) {
     const params = new HttpParams().set('id', id).set('status', status);
     return this.http.patch(this.getBaseUrl() + 'changeStatus', null, { params });
-  }
-
-  // chiede al backend l'indirizzo di ogni immagine non ancora nota (una volta per file)
-  caricaImmagini(ordini: OrdersDTO[]) {
-    const nomi = new Set(
-      ordini.flatMap(o => o.items.map(r => r.imageUrl))
-            .filter((n): n is string => !!n)
-    );
-    for (const nome of nomi) {
-      if (this.urlImmagini()[nome]) continue;
-      this.immaginiServices.getUrl(nome).subscribe({
-        next: (r) => this.urlImmagini.update(m => ({ ...m, [nome]: r.msg })),
-      });
-    }
   }
 }

@@ -28,7 +28,6 @@ export class OrdineDettaglio implements OnInit {
   private readonly id = Number(this.route.snapshot.paramMap.get('id'));
 
   ordine = signal<OrdersDTO | null>(null);
-  urlImmagini = this.ordiniServices.urlImmagini;
   stati = STATO_ORDINE;
   msg = signal('');
   occupato = signal(false);   // true mentre paga/annulla è in corso
@@ -50,10 +49,7 @@ export class OrdineDettaglio implements OnInit {
 
   carica() {
     this.ordiniServices.getById(this.id).subscribe({
-      next: (o) => {
-        this.ordine.set(o);
-        this.ordiniServices.caricaImmagini([o]);
-      },
+      next: (o) => this.ordine.set(o),
       error: (err: HttpErrorResponse) => this.showError(err)
     });
   }

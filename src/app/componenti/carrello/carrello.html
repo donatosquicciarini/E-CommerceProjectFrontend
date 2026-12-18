@@ -24,7 +24,13 @@
         <tbody>
           @for (riga of carrello()?.items ?? []; track riga.id) {
             <tr>
-              <td>
+              <td class="prodotto">
+                <!-- foto come nel carrello del prof -->
+                @if (riga.imageUrl) {
+                  <img class="miniatura" [src]="riga.imageUrl" [alt]="riga.name" />
+                } @else {
+                  <span class="miniatura segnaposto"><mat-icon>sports_mma</mat-icon></span>
+                }
                 {{ riga.name }}
                 @if (!riga.available) {
                   <span class="non-disponibile">Non disponibile</span>

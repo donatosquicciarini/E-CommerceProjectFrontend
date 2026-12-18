@@ -5,7 +5,6 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProductsDTO } from '../../models/dto';
-import { ImmaginiServices } from '../../services/immagini-services';
 import { UploadServices } from '../../services/upload-services';
 
 // stesso limite del backend (spring.servlet.multipart.max-file-size)
@@ -20,7 +19,6 @@ const MAX_SIZE = 5 * 1024 * 1024;
 export class Upload implements OnInit {
   private readonly data = inject<{ prodotto: ProductsDTO }>(MAT_DIALOG_DATA);
   private readonly uploadServices = inject(UploadServices);
-  private readonly immaginiServices = inject(ImmaginiServices);
   private readonly snackBar = inject(MatSnackBar);
 
   prodotto = signal<ProductsDTO | null>(null);
@@ -36,8 +34,8 @@ export class Upload implements OnInit {
   }
 
   ngOnInit(): void {
-    const nome = this.prodotto().imageUrl;
-    if (nome) this.mostraImmagine(nome);
+    // il backend manda già l'indirizzo completo della foto attuale
+    this.imageUrl.set(this.prodotto().imageUrl);
   }
 
   onFileSelected(event: Event): void {
@@ -67,24 +65,16 @@ export class Upload implements OnInit {
     this.uploadServices.upload(file, this.prodotto().id).subscribe({
       next: (r) => {
         this.invio.set(false);
-        this.mostraImmagine(r.msg);   // r.msg = nome del file salvato
+        // r.msg = nome del file salvato: come il prof, chiedo l'indirizzo per l'anteprima
+        this.uploadServices.getUrl(r.msg).subscribe({
+          next: (u) => this.imageUrl.set(u.msg)
+        });
         this.snackBar.open('Foto caricata', 'Chiudi', { duration: 3000 });
       },
       error: (err: HttpErrorResponse) => {
         this.invio.set(false);
         this.msg.set(err.status === 0 ? 'Backend non raggiungibile' : err.error?.msg ?? 'Caricamento non riuscito');
       }
-    });
-  }
-
-  // dal nome del file all'indirizzo completo, come nella home
-  private mostraImmagine(nome: string) {
-    if (nome.startsWith('http')) {
-      this.imageUrl.set(nome);
-      return;
-    }
-    this.immaginiServices.getUrl(nome).subscribe({
-      next: (r) => this.imageUrl.set(r.msg)
     });
   }
 }

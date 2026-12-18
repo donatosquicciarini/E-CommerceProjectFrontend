@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { tap } from 'rxjs';
 import { ResponseDTO } from '../models/dto';
@@ -25,5 +25,11 @@ export class UploadServices {
 
     return this.http.post<ResponseDTO>(this.getBaseUrl() + 'admin/upload', formData)
       .pipe(tap(() => this.prodottiServices.list()));   // la tabella mostra subito «Sì» nella colonna Foto
+  }
+
+  // come il prof: dal nome del file appena caricato all'indirizzo completo, per l'anteprima
+  getUrl(name: string) {
+    const params = new HttpParams().set('filename', name);
+    return this.http.get<ResponseDTO>(this.getBaseUrl() + 'public/getUrl', { params });
   }
 }
