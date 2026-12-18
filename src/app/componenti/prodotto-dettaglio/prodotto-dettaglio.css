@@ -45,17 +45,17 @@
 }
 
 .marca {
-  color: #666;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .disponibile {
-  color: #2e7d32;
+  color: var(--mat-sys-primary);
   font-size: 0.9em;
 }
 
 .non-disponibile,
 .msg-error {
-  color: #d32f2f;
+  color: var(--mat-sys-error);
   font-size: 0.9em;
 }
 
@@ -79,7 +79,7 @@
 }
 
 .recensione {
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--mat-sys-outline-variant);
   padding: 8px 0;
 }
 
