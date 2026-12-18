@@ -15,7 +15,6 @@ import { Login } from '../../dialogs/login/login';
 import { ProductsDTO, ProductsVariantDTO, ReviewsDTO } from '../../models/dto';
 import { CartItemReq, ReviewsReq } from '../../models/dto-input';
 import { CarrelloServices } from '../../services/carrello-services';
-import { ImmaginiServices } from '../../services/immagini-services';
 import { ProdottiServices } from '../../services/prodotti-services';
 import { RecensioniServices } from '../../services/recensioni-services';
 import { UtilitiesServices } from '../../services/utilities-services';
@@ -33,7 +32,6 @@ export class ProdottoDettaglio implements OnInit {
   private readonly prodottiServices = inject(ProdottiServices);
   private readonly variantiServices = inject(VariantiServices);
   private readonly recensioniServices = inject(RecensioniServices);
-  private readonly immaginiServices = inject(ImmaginiServices);
   private readonly carrelloServices = inject(CarrelloServices);
   private readonly auth = inject(AuthServices);
   private readonly util = inject(UtilitiesServices);
@@ -41,7 +39,6 @@ export class ProdottoDettaglio implements OnInit {
 
   private prodottoId = 0;
   prodotto = signal<ProductsDTO | null>(null);
-  imageUrl = signal<string | null>(null);
   varianti = this.variantiServices.variantiProdotto;
   recensioni = this.recensioniServices.recensioniProdotto;
   media = signal<number>(0);
@@ -75,13 +72,6 @@ export class ProdottoDettaglio implements OnInit {
     this.prodottiServices.getById(this.prodottoId).subscribe({
       next: (p) => {
         this.prodotto.set(p);
-        if (p.imageUrl?.startsWith('http')) {
-          this.imageUrl.set(p.imageUrl);   // già un indirizzo completo
-        } else if (p.imageUrl) {
-          this.immaginiServices.getUrl(p.imageUrl).subscribe({
-            next: (r) => this.imageUrl.set(r.msg),
-          });
-        }
       },
       error: (err: HttpErrorResponse) => this.msg.set(err.error?.msg ?? 'Prodotto non disponibile')
     });
