@@ -1,0 +1,30 @@
+<button mat-icon-button mat-dialog-close type="button" class="dialog-close-btn" aria-label="Chiudi">
+  <mat-icon>close</mat-icon>
+</button>
+
+<h2 mat-dialog-title>Foto di {{ prodotto()?.name }}</h2>
+
+<mat-dialog-content>
+  <div class="anteprima">
+    @if (imageUrl()) {
+      <img [src]="imageUrl()" [alt]="prodotto()?.name" />
+    } @else {
+      <p>Nessuna foto</p>
+    }
+  </div>
+
+  <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+
+  <div class="scelta">
+    <button mat-flat-button type="button" (click)="fileInput.click()" [disabled]="invio()">
+      <mat-icon>upload</mat-icon>
+      {{ imageUrl() ? 'Cambia foto' : 'Scegli foto' }}
+    </button>
+    <span>{{ invio() ? 'Caricamento in corso…' : fileName() }}</span>
+  </div>
+  <p class="nota">Immagini fino a 5 MB. La foto si carica appena la scegli.</p>
+
+  @if (msg()) {
+    <p class="msg-error" role="alert">{{ msg() }}</p>
+  }
+</mat-dialog-content>

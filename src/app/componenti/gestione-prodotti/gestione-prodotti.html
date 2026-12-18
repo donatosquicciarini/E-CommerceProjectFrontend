@@ -41,7 +41,7 @@
             <th>Marca</th>
             <th>Prezzo</th>
             <th>Attivo</th>
-            <th></th>
+            <th>Foto</th>
           </tr>
         </thead>
         <tbody>
@@ -52,7 +52,12 @@
               <td>{{ prod.brand.replace('_', ' ') }}</td>
               <td>{{ prod.price | currency: 'EUR' }}</td>
               <td>{{ prod.active ? 'Sì' : 'No' }}</td>
+              <td>{{ prod.imageUrl ? 'Sì' : 'No' }}</td>
               <td>
+                <button mat-icon-button type="button" (click)="onFoto(prod)"
+                  [attr.aria-label]="'Foto di ' + prod.name">
+                  <mat-icon>add_photo_alternate</mat-icon>
+                </button>
                 <button mat-icon-button type="button" (click)="onSelectedProdotto(prod)"
                   [attr.aria-label]="'Modifica ' + prod.name">
                   <mat-icon>edit</mat-icon>
@@ -61,7 +66,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6">Nessun prodotto da mostrare</td>
+              <td colspan="7">Nessun prodotto da mostrare</td>
             </tr>
           }
         </tbody>
