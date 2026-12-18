@@ -77,12 +77,16 @@
 
       @if (puoPagare() || puoAnnullare()) {
         <div class="azioni">
-          @if (puoAnnullare()) {
-            <button mat-button type="button" (click)="annulla()" [disabled]="occupato()">
+          @if (confirmCancel()) {
+            <span>Annullare l'ordine #{{ o.id }}? I prodotti torneranno disponibili. Non si può annullare.</span>
+            <button mat-button type="button" (click)="confirmCancel.set(false)">No</button>
+            <button mat-flat-button type="button" (click)="annulla()" [disabled]="occupato()">Sì, annulla ordine</button>
+          } @else if (puoAnnullare()) {
+            <button mat-button type="button" (click)="confirmCancel.set(true)" [disabled]="occupato()">
               Annulla ordine
             </button>
           }
-          @if (puoPagare()) {
+          @if (puoPagare() && !confirmCancel()) {
             <button mat-flat-button type="button" (click)="paga()" [disabled]="occupato()">
               <mat-icon>credit_card</mat-icon> Paga ora
             </button>

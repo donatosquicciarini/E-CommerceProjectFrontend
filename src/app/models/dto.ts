@@ -104,7 +104,7 @@ export const SIZES: Size[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 export const COLORS: Color[] = ['BIANCO', 'NERO', 'ROSSO', 'BLU', 'VERDE', 'GIALLO',
   'ARANCIONE', 'ROSSA', 'GRIGIO', 'CASTANO', 'MARRONE', 'AZZURRO'];
 
-  // stessi valori dell'enum OrderStatus del backend
+// stessi valori dell'enum OrderStatus del backend
 export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
 
 export const ORDER_STATUSES: OrderStatus[] = ['PENDING_PAYMENT', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
