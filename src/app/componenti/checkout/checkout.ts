@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,7 +13,7 @@ import { OrdiniServices } from '../../services/ordini-services';
 
 @Component({
   selector: 'app-checkout',
-  imports: [CurrencyPipe, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, RouterLink],
+  imports: [CurrencyPipe, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, RouterLink],
   templateUrl: './checkout.html',
   styleUrl: './checkout.css',
 })
@@ -32,19 +32,27 @@ export class Checkout implements OnInit {
     return !!c && c.items.length > 0 && c.items.every(r => r.available);
   });
 
+  // form reattivo, come nelle finestre di registrazione e gestione
+  updateForm: FormGroup = new FormGroup({
+    via: new FormControl(null, [Validators.required, Validators.maxLength(100)]),
+    cap: new FormControl(null, [Validators.required, Validators.pattern('[0-9]{5}')]),
+    citta: new FormControl(null, [Validators.required, Validators.maxLength(60)]),
+    provincia: new FormControl(null, [Validators.required, Validators.pattern('[A-Za-z]{2}')])
+  });
+
   ngOnInit(): void {
     // ricarico sempre: stock e disponibilità potrebbero essere cambiati
     this.carrelloServices.getCart();
   }
 
-  conferma(form: NgForm) {
-    if (form.invalid || this.invio() || !this.ordinabile()) return;
+  onSubmit() {
+    if (this.updateForm.invalid || this.invio() || !this.ordinabile()) return;
 
     this.msg.set('');
     this.invio.set(true);
 
     // i campi separati diventano la stringa che il backend salva
-    const v = form.value;
+    const v = this.updateForm.value;
     const indirizzo = `${v.via.trim()}, ${v.cap} ${v.citta.trim()} (${v.provincia.toUpperCase()})`;
 
     this.ordiniServices.createFromCart(indirizzo).pipe(
@@ -61,8 +69,12 @@ export class Checkout implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.invio.set(false);
-        this.msg.set(err.status === 0 ? 'Backend non raggiungibile' : err.error?.msg ?? 'Errore');
+        this.showError(err);
       }
     });
+  }
+
+  private showError(err: HttpErrorResponse) {
+    this.msg.set(err.status === 0 ? 'Backend non raggiungibile' : err.error?.msg ?? 'Errore');
   }
 }

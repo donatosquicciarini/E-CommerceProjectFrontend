@@ -8,11 +8,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthServices } from '../../auth/auth-services';
-import { Conferma, ConfermaData } from '../../dialogs/conferma/conferma';
-import { OrderItemsDTO, OrdersDTO, ResponseDTO } from '../../models/dto';
+import { OrderItemsDTO, OrdersDTO } from '../../models/dto';
 import { STATO_ORDINE } from '../../models/stato-ordine';
 import { OrdiniServices } from '../../services/ordini-services';
-import { UtilitiesServices } from '../../services/utilities-services';
 
 @Component({
   selector: 'app-ordine-dettaglio',
@@ -24,7 +22,6 @@ export class OrdineDettaglio implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly ordiniServices = inject(OrdiniServices);
   private readonly auth = inject(AuthServices);
-  private readonly util = inject(UtilitiesServices);
   private readonly snackBar = inject(MatSnackBar);
 
   // l'id arriva dall'indirizzo: /ordini/5
@@ -35,6 +32,7 @@ export class OrdineDettaglio implements OnInit {
   stati = STATO_ORDINE;
   msg = signal('');
   occupato = signal(false);   // true mentre paga/annulla è in corso
+  confirmCancel = signal(false);   // conferma nella pagina, come confirmRemove nelle finestre
 
   // le azioni del cliente compaiono solo sul proprio ordine (l'admin usa la gestione ordini)
   mio = computed(() => this.ordine()?.user.id === this.auth.grant().userId);
@@ -61,33 +59,26 @@ export class OrdineDettaglio implements OnInit {
   }
 
   paga() {
-    this.esegui(this.ordiniServices.pay(this.id));
+    this.esegui(this.ordiniServices.pay(this.id), 'Ordine pagato');
   }
 
   annulla() {
-    this.util.openDialog<Conferma, ConfermaData, boolean>(Conferma, {
-      titolo: "Annullare l'ordine?",
-      messaggio: `L'ordine #${this.id} verrà annullato e i prodotti torneranno disponibili. L'operazione non si può annullare.`,
-      conferma: 'Sì, annulla ordine'
-    }, { width: '420px' })
-      .afterClosed()
-      .subscribe(ok => {
-        if (ok) this.esegui(this.ordiniServices.cancel(this.id));
-      });
+    this.confirmCancel.set(false);
+    this.esegui(this.ordiniServices.cancel(this.id), 'Ordine annullato');
   }
 
   subtotale(r: OrderItemsDTO): number {
     return r.purchasePrice * r.quantity;
   }
 
-  // esegue paga/annulla, mostra il messaggio del backend e ricarica l'ordine
-  private esegui(azione: Observable<ResponseDTO>) {
+  // esegue paga/annulla, mostra il messaggio e ricarica l'ordine
+  private esegui(azione: Observable<object>, testo: string) {
     this.msg.set('');
     this.occupato.set(true);
     azione.subscribe({
-      next: (r) => {
+      next: () => {
         this.occupato.set(false);
-        this.snackBar.open(r.msg, 'Chiudi', { duration: 3000 });
+        this.snackBar.open(testo, 'Chiudi', { duration: 3000 });
         this.carica();
       },
       error: (err: HttpErrorResponse) => {
