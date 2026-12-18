@@ -1,1 +1,64 @@
-<p>home works!</p>
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Catalogo</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="search-row">
+      <mat-form-field>
+        <mat-label>Cerca per nome</mat-label>
+        <input matInput type="text" name="name" autocomplete="off" [(ngModel)]="name" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Categoria</mat-label>
+        <mat-select name="categoryId" [(ngModel)]="categoryId">
+          <mat-option [value]="null">Tutte</mat-option>
+          @for (cat of categorie(); track cat.id) {
+            <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Marca</mat-label>
+        <mat-select name="brand" [(ngModel)]="brand">
+          <mat-option [value]="null">Tutte</mat-option>
+          @for (marca of brands; track marca) {
+            <mat-option [value]="marca">{{ marca.replace('_', ' ') }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (filtriAttivi()) {
+        <button mat-button type="button" (click)="azzeraFiltri()">Azzera filtri</button>
+      }
+    </div>
+
+    @if (msg()) {
+      <p class="msg-error" role="alert">{{ msg() }}</p>
+    }
+
+    <div class="products-grid">
+      @for (prod of prodotti(); track prod.id) {
+        <a class="product-card" [routerLink]="['/prodotto', prod.id]">
+          <div class="image-container">
+            <!-- come la home del prof: il backend manda già l'indirizzo completo -->
+            @if (prod.imageUrl) {
+              <img [src]="prod.imageUrl" [alt]="prod.name" />
+            } @else {
+              <mat-icon class="placeholder">sports_mma</mat-icon>
+            }
+          </div>
+          <h3>{{ prod.name }}</h3>
+          <p class="marca">{{ prod.brand.replace('_', ' ') }}</p>
+          <p class="prezzo">{{ prod.price | currency: 'EUR' }}</p>
+        </a>
+      } @empty {
+        @if (!msg()) {
+          <p>{{ filtriAttivi() ? 'Nessun prodotto con questi filtri' : 'Nessun prodotto disponibile' }}</p>
+        }
+      }
+    </div>
+  </mat-card-content>
+</mat-card>
