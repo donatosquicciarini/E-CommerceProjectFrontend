@@ -6,13 +6,12 @@
     </mat-card-header>
 
     <mat-card-content>
-      <form #f="ngForm" (ngSubmit)="conferma(f)">
+      <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
 
         <mat-form-field appearance="fill">
           <mat-label>Via e numero civico</mat-label>
-          <input matInput name="via" ngModel required maxlength="100"
-                 autocomplete="address-line1" #via="ngModel" />
-          @if (via.hasError('required')) {
+          <input matInput formControlName="via" maxlength="100" autocomplete="address-line1" />
+          @if (updateForm.controls['via'].hasError('required')) {
             <mat-error>La via è obbligatoria</mat-error>
           }
         </mat-form-field>
@@ -20,31 +19,28 @@
         <div class="riga">
           <mat-form-field appearance="fill">
             <mat-label>CAP</mat-label>
-            <input matInput name="cap" ngModel required pattern="[0-9]{5}" maxlength="5"
-                   inputmode="numeric" autocomplete="postal-code" #cap="ngModel" />
-            @if (cap.hasError('required')) {
+            <input matInput formControlName="cap" maxlength="5" inputmode="numeric" autocomplete="postal-code" />
+            @if (updateForm.controls['cap'].hasError('required')) {
               <mat-error>Obbligatorio</mat-error>
-            } @else if (cap.hasError('pattern')) {
+            } @else if (updateForm.controls['cap'].hasError('pattern')) {
               <mat-error>5 cifre</mat-error>
             }
           </mat-form-field>
 
           <mat-form-field appearance="fill">
             <mat-label>Città</mat-label>
-            <input matInput name="citta" ngModel required maxlength="60"
-                   autocomplete="address-level2" #citta="ngModel" />
-            @if (citta.hasError('required')) {
+            <input matInput formControlName="citta" maxlength="60" autocomplete="address-level2" />
+            @if (updateForm.controls['citta'].hasError('required')) {
               <mat-error>La città è obbligatoria</mat-error>
             }
           </mat-form-field>
 
           <mat-form-field appearance="fill">
             <mat-label>Provincia</mat-label>
-            <input matInput name="provincia" ngModel required pattern="[A-Za-z]{2}" maxlength="2"
-                   class="maiuscolo" #provincia="ngModel" />
-            @if (provincia.hasError('required')) {
+            <input matInput formControlName="provincia" maxlength="2" class="maiuscolo" />
+            @if (updateForm.controls['provincia'].hasError('required')) {
               <mat-error>Obbligatoria</mat-error>
-            } @else if (provincia.hasError('pattern')) {
+            } @else if (updateForm.controls['provincia'].hasError('pattern')) {
               <mat-error>Es. RM</mat-error>
             }
           </mat-form-field>
@@ -56,7 +52,7 @@
 
         <div class="azioni">
           <a mat-button routerLink="/carrello">Torna al carrello</a>
-          <button mat-flat-button type="submit" [disabled]="f.invalid || invio() || !ordinabile()">
+          <button mat-flat-button type="submit" [disabled]="!updateForm.valid || invio() || !ordinabile()">
             {{ invio() ? 'Invio in corso…' : 'Conferma ordine' }}
           </button>
         </div>

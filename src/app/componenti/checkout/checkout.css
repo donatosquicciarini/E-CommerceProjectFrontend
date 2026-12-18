@@ -43,7 +43,7 @@ form {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
 .totale {
@@ -52,10 +52,10 @@ form {
 }
 
 .msg-error {
-  color: #d32f2f;
+  color: var(--mat-sys-error);
 }
 
 .nota {
-  color: #666;
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.85rem;
 }

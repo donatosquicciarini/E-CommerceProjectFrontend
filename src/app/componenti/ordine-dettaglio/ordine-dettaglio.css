@@ -7,7 +7,7 @@
 }
 
 .msg-error {
-  color: #d32f2f;
+  color: var(--mat-sys-error);
 }
 
 .info {
@@ -20,7 +20,7 @@
 .etichetta {
   display: block;
   font-size: 0.8rem;
-  color: #666;
+  color: var(--mat-sys-on-surface-variant);
   margin-bottom: 4px;
 }
 
@@ -37,7 +37,7 @@
 .tabella-righe td {
   text-align: left;
   padding: 8px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
   vertical-align: middle;
 }
 
@@ -52,8 +52,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eeeeee;
-  color: #9e9e9e;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-outline);
 }
 
 .totale {
@@ -72,6 +72,6 @@
 
 .nota {
   text-align: right;
-  color: #666;
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.85rem;
 }

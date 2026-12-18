@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
-import { map, Observable, tap } from 'rxjs';
-import { OrdersDTO, OrderStatus, ResponseDTO } from '../models/dto';
+import { map, tap } from 'rxjs';
+import { OrdersDTO, OrderStatus } from '../models/dto';
 import { OrdersReq } from '../models/dto-input';
 import { AppSettings } from '../setting/config-model';
 import { APP_SETTING } from '../setting/token';
@@ -24,13 +24,13 @@ export class OrdiniServices {
   // ---- cliente ----
 
   // checkout: il backend prende le righe dal carrello e lo svuota
-  createFromCart(shippingAddress: string): Observable<ResponseDTO> {
+  createFromCart(shippingAddress: string) {
     const body: OrdersReq = { shippingAddress };
-    return this.http.post<ResponseDTO>(this.getBaseUrl() + 'createFromCart', body);
+    return this.http.post(this.getBaseUrl() + 'createFromCart', body);
   }
 
   // dal più recente: gli id crescono nel tempo
-  myOrders(): Observable<OrdersDTO[]> {
+  myOrders() {
     return this.http.get<OrdersDTO[]>(this.getBaseUrl() + 'myOrders').pipe(
       map(r => [...r].sort((a, b) => b.id - a.id)),
       tap(r => this.mieiOrdini.set(r))
@@ -38,19 +38,19 @@ export class OrdiniServices {
   }
 
   // il cliente vede solo i propri ordini, l'admin tutti (controllo nel backend)
-  getById(id: number): Observable<OrdersDTO> {
+  getById(id: number) {
     const params = new HttpParams().set('id', id);
     return this.http.get<OrdersDTO>(this.getBaseUrl() + 'getById', { params });
   }
 
   // pagamento simulato: PENDING_PAYMENT -> PAID
-  pay(id: number): Observable<ResponseDTO> {
-    return this.http.patch<ResponseDTO>(this.getBaseUrl() + 'pay/' + id, {});
+  pay(id: number) {
+    return this.http.patch(this.getBaseUrl() + 'pay/' + id, {});
   }
 
   // annullamento: lo stock torna in magazzino
-  cancel(id: number): Observable<ResponseDTO> {
-    return this.http.patch<ResponseDTO>(this.getBaseUrl() + 'cancel/' + id, {});
+  cancel(id: number) {
+    return this.http.patch(this.getBaseUrl() + 'cancel/' + id, {});
   }
 
   // ---- admin ----
@@ -71,9 +71,9 @@ export class OrdiniServices {
   }
 
   // id e status vanno nell'URL (@RequestParam), il body è vuoto
-  changeStatus(id: number, status: OrderStatus): Observable<ResponseDTO> {
+  changeStatus(id: number, status: OrderStatus) {
     const params = new HttpParams().set('id', id).set('status', status);
-    return this.http.patch<ResponseDTO>(this.getBaseUrl() + 'changeStatus', null, { params });
+    return this.http.patch(this.getBaseUrl() + 'changeStatus', null, { params });
   }
 
   // chiede al backend l'indirizzo di ogni immagine non ancora nota (una volta per file)
