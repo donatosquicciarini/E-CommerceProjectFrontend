@@ -18,11 +18,10 @@ export class ProdottiServices {
     return this.settings.apiUrl + 'products/';
   }
 
+   // restituisce la risposta: la home la usa per mostrare l'errore
   listActive() {
-    this.http.get<ProductsDTO[]>(this.getBaseUrl() + 'list/active/true')
-      .subscribe({
-        next: (r) => this.catalogo.set(r),
-      });
+    return this.http.get<ProductsDTO[]>(this.getBaseUrl() + 'list/active/true')
+      .pipe(tap((r) => this.catalogo.set(r)));
   }
 
   list() {
@@ -51,5 +50,6 @@ export class ProdottiServices {
     return this.http.delete(this.getBaseUrl() + 'delete/' + id)
       .pipe(tap(() => this.list()));
   }
+  
 }
 
