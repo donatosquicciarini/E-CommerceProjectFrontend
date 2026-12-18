@@ -15,18 +15,13 @@
   </a>
 
   @if (auth.grant().isLogged) {
-    <!-- CARRELLO: togliere il commento quando esiste la rotta /carrello
-         (in dashboard.ts attivare anche MatBadgeModule)
     <a mat-icon-button routerLink="/carrello" aria-label="Carrello">
       <mat-icon [matBadge]="auth.grant().cartSize" [matBadgeHidden]="auth.grant().cartSize === 0">shopping_cart</mat-icon>
     </a>
-    -->
 
-    <!-- ORDINI: togliere il commento quando esiste la rotta /ordini
     <a mat-icon-button routerLink="/ordini" aria-label="I miei ordini">
       <mat-icon>receipt_long</mat-icon>
     </a>
-    -->
 
     <button mat-button type="button" (click)="profile()">
       <mat-icon>person</mat-icon> Profilo
@@ -50,6 +45,7 @@
 
       <!-- ADMIN: ognuno toglie il commento alla propria voce quando esiste la rotta -->
       <a mat-list-item routerLink="/admin/prodotti">Gestione prodotti</a>
+      <a mat-list-item routerLink="/admin/varianti">Gestione varianti</a>
       <a mat-list-item routerLink="/admin/categorie">Gestione categorie</a>
       <a mat-list-item routerLink="/admin/utenti">Gestione utenti</a>
       <!-- <a mat-list-item routerLink="/admin/ordini">Gestione ordini</a> -->

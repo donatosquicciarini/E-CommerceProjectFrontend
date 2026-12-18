@@ -1,0 +1,20 @@
+:host {
+  display: block;
+}
+
+.header-row {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.non-disponibile {
+  color: #d32f2f;
+  font-size: 0.85em;
+}

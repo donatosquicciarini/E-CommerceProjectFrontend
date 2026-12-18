@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  padding: 8px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.msg-error {
+  color: var(--mat-sys-error);
+  font-size: 0.85em;
+}
+
+.dialog-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}

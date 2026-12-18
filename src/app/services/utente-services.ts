@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { tap } from 'rxjs';
 import { AuthServices } from '../auth/auth-services';
 import { UsersDTO } from '../models/dto';
@@ -14,6 +15,7 @@ export class UtenteServices {
   private readonly settings: AppSettings = inject(APP_SETTING);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthServices);
+  private readonly snackBar = inject(MatSnackBar);
 
   getBaseUrl(): string {
     return this.settings.apiUrl + 'users/';
@@ -24,6 +26,8 @@ export class UtenteServices {
     this.http.get<UsersDTO[]>(this.getBaseUrl() + 'list')
       .subscribe({
         next: (r) => this.accounts.set(r),
+        // senza avviso, la tabella vuota sembrerebbe un elenco senza utenti
+        error: () => this.snackBar.open('Elenco utenti non disponibile', 'Chiudi', { duration: 3000 }),
       });
   }
 

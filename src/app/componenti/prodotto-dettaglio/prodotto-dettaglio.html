@@ -1,0 +1,124 @@
+@if (prodotto(); as prod) {
+  <mat-card appearance="outlined">
+    <div class="dettaglio">
+      <div class="media">
+        @if (imageUrl()) {
+          <img [src]="imageUrl()" [alt]="prod.name" />
+        } @else {
+          <mat-icon class="placeholder">image_not_supported</mat-icon>
+        }
+      </div>
+
+      <div class="info">
+        <h1>{{ prod.name }}</h1>
+        <p class="marca">{{ prod.brand.replace('_', ' ') }}</p>
+        <p class="prezzo">{{ prod.price | currency: 'EUR' }}</p>
+        @if (prod.description) {
+          <p>{{ prod.description }}</p>
+        }
+
+        <div class="acquisto">
+          <mat-form-field>
+            <mat-label>Taglia</mat-label>
+            <mat-select name="size" [(ngModel)]="size">
+              @for (s of sizes(); track s) {
+                <mat-option [value]="s">{{ s }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Colore</mat-label>
+            <mat-select name="color" [(ngModel)]="color">
+              @for (c of colors(); track c) {
+                <mat-option [value]="c">{{ c }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Quantità</mat-label>
+            <input matInput type="number" name="quantity" [(ngModel)]="quantity" min="1" max="10" />
+          </mat-form-field>
+        </div>
+
+        @if (selezionata(); as variante) {
+          <p class="disponibile">Disponibili: {{ variante.stockQuantity }}</p>
+        } @else {
+          <p class="non-disponibile">Nessuna variante disponibile per questa combinazione</p>
+        }
+
+        <button mat-flat-button type="button" (click)="addToCart()">
+          <mat-icon>add_shopping_cart</mat-icon> Aggiungi al carrello
+        </button>
+
+        @if (msg()) {
+          <p class="msg-error" role="alert">{{ msg() }}</p>
+        }
+      </div>
+    </div>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="recensioni">
+    <mat-card-title>Recensioni</mat-card-title>
+    <p class="media-voto">Voto medio: {{ media() }} / 5</p>
+
+    <form class="form-recensione" (ngSubmit)="creaRecensione()">
+      <mat-form-field>
+        <mat-label>Voto</mat-label>
+        <mat-select name="rating" [(ngModel)]="rating">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <mat-option [value]="n">{{ n }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Commento</mat-label>
+        <textarea matInput name="commento" rows="3" [(ngModel)]="commento"></textarea>
+      </mat-form-field>
+
+      <button mat-flat-button type="submit">Pubblica recensione</button>
+    </form>
+
+    @for (recensione of recensioni(); track recensione.id) {
+      <div class="recensione">
+        @if (recensioneModificata()?.id === recensione.id) {
+          <div class="form-modifica">
+            <mat-form-field>
+              <mat-label>Voto</mat-label>
+              <mat-select name="ratingModifica" [(ngModel)]="ratingModifica">
+                @for (n of [1, 2, 3, 4, 5]; track n) {
+                  <mat-option [value]="n">{{ n }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Commento</mat-label>
+              <textarea matInput name="commentoModifica" rows="3" [(ngModel)]="commentoModifica"></textarea>
+            </mat-form-field>
+
+            <button mat-flat-button type="button" (click)="salvaModifica()">Salva</button>
+            <button mat-button type="button" (click)="annullaModifica()">Annulla</button>
+          </div>
+        } @else {
+          <strong>{{ recensione.username }}</strong> — {{ recensione.rating }}/5
+          @if (recensione.comment) {
+            <p>{{ recensione.comment }}</p>
+          }
+          @if (isMia(recensione)) {
+            <button mat-button type="button" (click)="iniziaModifica(recensione)">Modifica</button>
+            <button mat-button type="button" (click)="cancellaRecensione(recensione)">Cancella</button>
+          }
+        }
+      </div>
+    } @empty {
+      <p>Nessuna recensione per questo prodotto</p>
+    }
+  </mat-card>
+} @else {
+  @if (msg()) {
+    <p class="msg-error" role="alert">{{ msg() }}</p>
+  }
+}
