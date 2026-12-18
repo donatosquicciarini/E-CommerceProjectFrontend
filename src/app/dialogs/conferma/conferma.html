@@ -1,0 +1,10 @@
+<h2 mat-dialog-title>{{ data.titolo }}</h2>
+
+<mat-dialog-content>
+  <p>{{ data.messaggio }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">No, torna indietro</button>
+  <button mat-flat-button type="button" [mat-dialog-close]="true">{{ data.conferma ?? 'Conferma' }}</button>
+</mat-dialog-actions>

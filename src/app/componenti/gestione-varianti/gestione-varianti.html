@@ -1,0 +1,87 @@
+<mat-card appearance="outlined">
+  <mat-card-header class="header-row">
+    <mat-card-title>Gestione varianti</mat-card-title>
+    <button mat-flat-button type="button" (click)="create()">Nuova variante</button>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="search-row">
+      <mat-form-field>
+        <mat-label>Prodotto</mat-label>
+        <mat-select name="productId" [(ngModel)]="productId">
+          <mat-option [value]="null">Tutti</mat-option>
+          @for (prod of prodotti(); track prod.id) {
+            <mat-option [value]="prod.id">{{ prod.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Taglia</mat-label>
+        <mat-select name="size" [(ngModel)]="size">
+          <mat-option [value]="null">Tutte</mat-option>
+          @for (size of sizes; track size) {
+            <mat-option [value]="size">{{ size }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Colore</mat-label>
+        <mat-select name="color" [(ngModel)]="color">
+          <mat-option [value]="null">Tutti</mat-option>
+          @for (color of colors; track color) {
+            <mat-option [value]="color">{{ color }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Stato</mat-label>
+        <mat-select name="active" [(ngModel)]="active">
+          <mat-option [value]="null">Tutte</mat-option>
+          <mat-option [value]="true">Attive</mat-option>
+          <mat-option [value]="false">Disattivate</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Prodotto</th>
+            <th>Taglia</th>
+            <th>Colore</th>
+            <th>Disponibilità</th>
+            <th>Attiva</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (variante of variantiFiltrate(); track variante.id) {
+            <tr>
+              <td>{{ nomeProdotto(variante.productId) }}</td>
+              <td>{{ variante.size }}</td>
+              <td>{{ variante.color }}</td>
+              <td [class.non-disponibile]="variante.stockQuantity === 0 || !variante.active">
+                {{ variante.stockQuantity === 0 || !variante.active ? 'Non disponibile' : variante.stockQuantity }}
+              </td>
+              <td>{{ variante.active ? 'Sì' : 'No' }}</td>
+              <td>
+                <button mat-icon-button type="button" (click)="onSelectedVariante(variante)"
+                  [attr.aria-label]="'Modifica variante ' + variante.id">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">Nessuna variante da mostrare</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </mat-card-content>
+</mat-card>

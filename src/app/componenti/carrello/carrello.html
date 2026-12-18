@@ -1,0 +1,70 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Il tuo carrello</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (msg()) {
+      <p class="msg-error" role="alert">{{ msg() }}</p>
+    }
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Prodotto</th>
+            <th>Taglia</th>
+            <th>Colore</th>
+            <th>Prezzo</th>
+            <th>Quantità</th>
+            <th>Subtotale</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (riga of carrello()?.items ?? []; track riga.id) {
+            <tr>
+              <td>
+                {{ riga.name }}
+                @if (!riga.available) {
+                  <span class="non-disponibile">Non disponibile</span>
+                }
+              </td>
+              <td>{{ riga.size }}</td>
+              <td>{{ riga.color }}</td>
+              <td>{{ riga.price | currency:'EUR' }}</td>
+              <td>
+                <button mat-icon-button type="button" [disabled]="riga.quantity <= 1"
+                  (click)="cambiaQuantita(riga, riga.quantity - 1)" aria-label="Diminuisci">
+                  <mat-icon>remove</mat-icon>
+                </button>
+                {{ riga.quantity }}
+                <button mat-icon-button type="button" [disabled]="riga.quantity >= 10"
+                  (click)="cambiaQuantita(riga, riga.quantity + 1)" aria-label="Aumenta">
+                  <mat-icon>add</mat-icon>
+                </button>
+              </td>
+              <td>{{ riga.subtotal | currency:'EUR' }}</td>
+              <td>
+                <button mat-icon-button type="button" (click)="elimina(riga)" aria-label="Elimina">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">Il carrello è vuoto</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-row">
+      <strong>Totale: {{ (carrello()?.total ?? 0) | currency:'EUR' }}</strong>
+      <button mat-flat-button type="button" routerLink="/checkout" [disabled]="!ordinabile()">
+        Procedi all'ordine
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>

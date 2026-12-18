@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+.checkout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+/* sul telefono il riepilogo va sotto il form */
+@media (max-width: 800px) {
+  .checkout {
+    grid-template-columns: 1fr;
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+.riga {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 12px;
+}
+
+.maiuscolo {
+  text-transform: uppercase;
+}
+
+.azioni {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.riga-prodotto,
+.totale {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.totale {
+  border-bottom: none;
+  font-size: 1.1rem;
+}
+
+.msg-error {
+  color: #d32f2f;
+}
+
+.nota {
+  color: #666;
+  font-size: 0.85rem;
+}
