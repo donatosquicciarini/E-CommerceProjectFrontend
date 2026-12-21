@@ -30,7 +30,7 @@
           </thead>
           <tbody>
             @for (o of ordini(); track o.id) {
-              <tr class="cliccabile" tabindex="0" (click)="apri(o)" (keydown.enter)="apri(o)">
+              <tr class="cliccabile" (click)="apri(o)">
                 <td>#{{ o.id }}</td>
                 <td>{{ o.orderDate | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td>
@@ -52,8 +52,13 @@
                 <td>{{ numeroArticoli(o) }}</td>
                 <td>{{ o.total | currency:'EUR' }}</td>
                 <td>
-                  <span class="stato-ordine" [class]="stati[o.status].classe">
-                    {{ stati[o.status].label }}
+                  <span class="stato-ordine"
+                    [class.stato-attesa]="o.status === 'PENDING_PAYMENT'"
+                    [class.stato-pagato]="o.status === 'PAID'"
+                    [class.stato-spedito]="o.status === 'SHIPPED'"
+                    [class.stato-consegnato]="o.status === 'DELIVERED'"
+                    [class.stato-annullato]="o.status === 'CANCELLED'">
+                    {{ etichetta(o.status) }}
                   </span>
                 </td>
               </tr>

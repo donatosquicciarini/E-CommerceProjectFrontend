@@ -6,9 +6,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Observable } from 'rxjs';
 import { AuthServices } from '../../auth/auth-services';
-import { OrderItemsDTO, OrdersDTO } from '../../models/dto';
+import { OrderItemsDTO, OrdersDTO, OrderStatus } from '../../models/dto';
 import { STATO_ORDINE } from '../../models/stato-ordine';
 import { OrdiniServices } from '../../services/ordini-services';
 
@@ -28,19 +27,29 @@ export class OrdineDettaglio implements OnInit {
   private readonly id = Number(this.route.snapshot.paramMap.get('id'));
 
   ordine = signal<OrdersDTO | null>(null);
-  stati = STATO_ORDINE;
   msg = signal('');
-  occupato = signal(false);   // true mentre paga/annulla è in corso
+  invio = signal(false);   // true mentre paga/annulla/avanza è in corso: evita doppi click
   confirmCancel = signal(false);   // conferma nella pagina, come confirmRemove nelle finestre
 
-  // le azioni del cliente compaiono solo sul proprio ordine (l'admin usa la gestione ordini)
+  // le azioni del cliente compaiono solo sul proprio ordine 
   mio = computed(() => this.ordine()?.user.id === this.auth.grant().userId);
+  isAdmin = computed(() => this.auth.grant().isAdmin);
 
   // stesse regole di OrdersImpl.transizioneAmmessa nel backend
   puoPagare = computed(() => this.mio() && this.ordine()?.status === 'PENDING_PAYMENT');
   puoAnnullare = computed(() => {
     const s = this.ordine()?.status;
-    return this.mio() && (s === 'PENDING_PAYMENT' || s === 'PAID');
+    return (this.mio() || this.isAdmin()) && (s === 'PENDING_PAYMENT' || s === 'PAID');
+  });
+
+  daAdmin = computed(() => !!this.ordine() && !this.mio());
+
+  prossimoStato = computed(() => {
+    if(!this.isAdmin()) return null;
+    const s = this.ordine()?.status;
+    if(s === 'PAID') return { stato: 'SHIPPED' as OrderStatus, testo: 'Segna spedito' };
+    if(s === 'SHIPPED') return { stato: 'DELIVERED' as OrderStatus, testo: 'Segna consegnato' };
+    return null;
   });
 
   ngOnInit(): void {
@@ -55,33 +64,63 @@ export class OrdineDettaglio implements OnInit {
   }
 
   paga() {
-    this.esegui(this.ordiniServices.pay(this.id), 'Ordine pagato');
+    this.msg.set('');
+    this.invio.set(true);
+    this.ordiniServices.pay(this.id).subscribe({
+      next: () => {
+        this.invio.set(false);
+        this.carica();
+        this.snackBar.open('Ordine pagato', 'Chiudi', { duration: 3000 });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.invio.set(false);
+        this.showError(err);
+      }
+    });
   }
 
   annulla() {
+    this.msg.set('');
     this.confirmCancel.set(false);
-    this.esegui(this.ordiniServices.cancel(this.id), 'Ordine annullato');
+    this.invio.set(true);
+    this.ordiniServices.cancel(this.id).subscribe({
+      next: () => {
+        this.invio.set(false);
+        this.carica();
+        this.snackBar.open('Ordine annullato', 'Chiudi', { duration: 3000 });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.invio.set(false);
+        this.showError(err);
+      }
+    });
+  }
+
+  avanza() {
+    this.msg.set('');
+    const p = this.prossimoStato();
+    if (p == null) return;
+    this.invio.set(true);
+    this.ordiniServices.changeStatus(this.id, p.stato).subscribe({
+      next: () => {
+        this.invio.set(false);
+        this.carica();
+        this.snackBar.open('Ordine: ' + this.etichetta(p.stato), 'Chiudi', { duration: 3000 });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.invio.set(false);
+        this.showError(err);
+      }
+    });
   }
 
   subtotale(r: OrderItemsDTO): number {
     return r.purchasePrice * r.quantity;
   }
 
-  // esegue paga/annulla, mostra il messaggio e ricarica l'ordine
-  private esegui(azione: Observable<object>, testo: string) {
-    this.msg.set('');
-    this.occupato.set(true);
-    azione.subscribe({
-      next: () => {
-        this.occupato.set(false);
-        this.snackBar.open(testo, 'Chiudi', { duration: 3000 });
-        this.carica();
-      },
-      error: (err: HttpErrorResponse) => {
-        this.occupato.set(false);
-        this.showError(err);
-      }
-    });
+  // lo stato arriva in inglese: l'etichetta italiana si cerca nell'elenco
+  etichetta(status: OrderStatus): string {
+    return STATO_ORDINE.find(s => s.value === status)?.label ?? status;
   }
 
   private showError(err: HttpErrorResponse) {

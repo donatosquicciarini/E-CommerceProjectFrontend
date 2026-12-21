@@ -1,11 +1,10 @@
-import { OrderStatus } from './dto';
-
-// etichetta in italiano e classe CSS (in styles.css) per ogni stato:
+// etichetta in italiano per ogni stato dell'ordine
+// (il colore del badge lo decide il template con [class.stato-...])
 // la usano i miei ordini, il dettaglio e la gestione admin
-export const STATO_ORDINE: Record<OrderStatus, { label: string; classe: string }> = {
-  PENDING_PAYMENT: { label: 'In attesa di pagamento', classe: 'stato-attesa' },
-  PAID:            { label: 'Pagato',                 classe: 'stato-pagato' },
-  SHIPPED:         { label: 'Spedito',                classe: 'stato-spedito' },
-  DELIVERED:       { label: 'Consegnato',             classe: 'stato-consegnato' },
-  CANCELLED:       { label: 'Annullato',              classe: 'stato-annullato' },
-};
+export const STATO_ORDINE = [
+  { value: 'PENDING_PAYMENT', label: 'In attesa di pagamento' },
+  { value: 'PAID',            label: 'Pagato' },
+  { value: 'SHIPPED',         label: 'Spedito' },
+  { value: 'DELIVERED',       label: 'Consegnato' },
+  { value: 'CANCELLED',       label: 'Annullato' },
+];

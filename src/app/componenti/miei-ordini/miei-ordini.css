@@ -32,10 +32,8 @@
   cursor: pointer;
 }
 
-.cliccabile:hover,
-.cliccabile:focus {
+.cliccabile:hover{
   background: var(--mat-sys-surface-container);
-  outline: none;
 }
 
 .miniature {
